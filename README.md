@@ -1,19 +1,33 @@
 # Bedrock Inspector
 
-[English quick start](README.en.md) · [0.6.1 版本说明](docs/release-0.6.1.md) · [贡献指南](CONTRIBUTING.md) · [隐私与安全](SECURITY.md) · [MIT 许可](LICENSE)
+**[在线体验](https://smalljerrymouse.github.io/bedrock-inspector/)** · [下载离线版](https://github.com/Smalljerrymouse/bedrock-inspector/releases/tag/v0.6.2) · [Try in English](https://smalljerrymouse.github.io/bedrock-inspector/#en) · [English guide](README.en.md)
 
-面向基岩版玩家和 Add-On 作者的离线模组检查器。可合并多个生产目标，共用库存与余料，比较不同路线的材料用量和加工批数，追踪合成所需材料从哪里来，同时检查多个行为包和资源包，预演移除一个包会影响谁，也能比较升级前后的 ID、文件、依赖和检查结果。独立社区工具，与 Mojang 或 Microsoft 无隶属关系。
+检查 Minecraft 基岩版 Add-On 之间的依赖、配方和资源引用。可以在移除模组前预演影响，对比新旧版本，或把多个生产目标放在一起算材料。分析在浏览器本地完成，不上传模组，不改文件，不运行模组脚本。
 
-Offline, read-only diagnostics, multi-target production planning, alternative recipes, recipe reachability, removal previews and upgrade comparisons for Minecraft Bedrock add-ons. Chinese UI, JSON output and a dependency-free Node CLI. No game files included.
+### 选一个问题试试
 
-**快速试用**　从 GitHub 仓库的 Releases 下载 `Bedrock-Inspector-0.6.1.html`，保存后双击，点「试用示例」。也可打开源码包里的 [dist/Bedrock-Inspector.html](dist/Bedrock-Inspector.html)。不需要把你的模组发给任何人。
+| 想知道什么 | 试用步骤 |
+|---|---|
+| [停用小镇，茶园为什么也缺了碗？](https://smalljerrymouse.github.io/bedrock-inspector/#preview-zh) | 点「预演停用小镇」，在新增提示里找 `town:bowl`。点「全部恢复」撤回预演 |
+| [三根竹子能做杯子还是碗？](https://smalljerrymouse.github.io/bedrock-inspector/#recipe-zh) | 点「筛选配方」，对比茶园和小镇各自的 `recipes/cup.json` |
+| [做九个盒子和三张纸需要什么？](https://smalljerrymouse.github.io/bedrock-inspector/#plan-zh) | 点「核算成本」，再试「优先少做几批」 |
 
-![离线检查页，使用内置虚构茶园示例](docs/overview.png)
+所有引导都用虚构数据。已有输入或报告时，点「新手引导」再选任务，会另开标签页。浏览器若拦截弹窗，可使用页面上的备用链接。
+
+![离线版首页和三条示例任务](docs/overview.png)
+
+**语言与隐私**　右上角切换中英文，浏览器只记住语言偏好。包名、路径、ID、JSON 报告与命令行保持原文。访问在线页会连接 GitHub Pages，点「保存离线版」可下载同一份网页。需要全程断网时，先下载再打开。详见[隐私说明](SECURITY.md)。
+
+**反馈**　结果下方可选「有帮助」或「报告误报」，顶部「反馈」可提出建议或报告漏检。草稿只在本页生成。请先人工检查，再自行复制到评论或 [GitHub Issue](https://github.com/Smalljerrymouse/bedrock-inspector/issues/new)。不需要上传存档、模组或原始报告。
+
+[0.6.2 版本说明](docs/release-0.6.2.md) · [贡献指南](CONTRIBUTING.md) · [MIT 许可](LICENSE) · [验证记录](TESTING.md)
+
+独立社区工具，与 Mojang 或 Microsoft 无隶属关系。
 
 ## 玩家快速开始
 
-1. 用新版 Edge 或 Chrome 打开下载好的 HTML。无需联网、登录或安装扩展。
-2. 点「试用示例」查看茶园、小镇与贴图包。试用会清空当前页的输入，再添加自己的文件时示例会消失。
+1. 用新版 Edge 或 Chrome 打开在线版，或从版本页下载 `Bedrock-Inspector-0.6.2.html`。离线版也在源码的 [dist 目录](dist/Bedrock-Inspector.html)。
+2. 点「试用示例」查看茶园、小镇与贴图包。已导入自己的文件时，示例会另开页面。向示例页添加文件会结束示例。
 3. 将一起使用的 .mcpack、.mcaddon、.zip 拖进页面，或点「添加文件夹」选解压目录。可分次添加。换一批时先点「清空当前页」。
 4. 如果手头有世界包清单，可点「添加世界清单」选 world_behavior_packs.json 或 world_resource_packs.json。两份都能选，无需上传整个世界。仅检查模组时可跳过。
 5. 展开「检查范围与依赖」，确认需要的包都在，并留意未归包、读取异常和跳过的脚本。点击错误数或选择类别缩小范围。点「发现总数」清除所有筛选。

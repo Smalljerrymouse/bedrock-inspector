@@ -1,18 +1,23 @@
 # Bedrock Inspector
 
-[简体中文](README.md) · [MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+**[Try in English](https://smalljerrymouse.github.io/bedrock-inspector/#en)** · [Download offline](https://github.com/Smalljerrymouse/bedrock-inspector/releases/tag/v0.6.2) · [简体中文](README.md) · [MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Privacy](SECURITY.md)
 
-Inspect Minecraft Bedrock add-ons locally. Check references across packs, preview removal, compare versions and plan production for up to 16 targets. No account, network service, game installation or package manager is required to open the tool. The interface and diagnostic messages are in Simplified Chinese.
+Inspect Minecraft Bedrock add-ons locally. Check cross-pack references, preview removal, compare upgrades and plan production for up to 16 targets. The tool never uploads your packs, edits your files or runs add-on scripts.
 
-## Start in a browser
+## Try one example
 
-1. Download `Bedrock-Inspector-0.6.1.html` from Releases, or use [dist/Bedrock-Inspector.html](dist/Bedrock-Inspector.html) from the source archive. Open the saved file in a current desktop Edge or Chrome.
-2. Select **试用示例** to explore synthetic data. **添加模组** accepts .mcpack, .mcaddon and .zip files. **添加文件夹** reads an extracted folder. You may add world pack lists separately.
-3. **检查范围与依赖** summarizes coverage, dependencies and known vanilla references. **卸载预演** simulates removing packs in memory. **升级差异** compares two independent sets of inputs.
-4. Use **生产计划与材料成本** for batch planning. **优先省材料** compares raw units. **优先少做几批** compares batch counts. The optimizer evaluates up to 96 candidates per side. It does not guarantee a global optimum or model rarity.
-5. **导出 JSON** includes unfiltered findings up to reporting limits. Reports may contain pack names, identifiers, paths and inventory details. Review and redact before sharing.
+- [Preview pack removal](https://smalljerrymouse.github.io/bedrock-inspector/#preview-en). Disable Town and find which item still references its bowl. Use **Restore all** to undo the preview.
+- [Find competing recipes](https://smalljerrymouse.github.io/bedrock-inspector/#recipe-en). Filter recipes and compare two `recipes/cup.json` files. Both use three bamboo but produce different items.
+- [Plan a production run](https://smalljerrymouse.github.io/bedrock-inspector/#plan-en). Calculate the cost of nine boxes and three sheets of paper. Compare **Fewer materials** with **Fewer batches**.
 
-![Synthetic pack inspection](docs/overview.png)
+![Inspect a recipe in the fictional sample](docs/recipe-en.png)
+
+## Bring your own packs
+
+1. Open the web app in desktop Chrome or Edge. For offline use, select **Save offline** or download `Bedrock-Inspector-0.6.2.html` from Releases. The same file is in [dist](dist/Bedrock-Inspector.html). Switch languages in the header. The browser stores only your language preference. Source names, paths, CLI and JSON output stay in their original language.
+2. Drag .mcpack, .mcaddon or .zip files onto the page, or add folders and world pack lists. Check coverage and dependencies. A guided example opens in another tab when you have work in progress.
+3. Review warnings in context. Back up worlds and test changes on copies. Production planning compares up to 96 routes per side and does not guarantee an optimum.
+4. Use **Feedback** for missed issues and suggestions, or review a finding directly. No message is sent automatically. Review the draft, copy it and paste it into a comment or [public issue](https://github.com/Smalljerrymouse/bedrock-inspector/issues/new). Never attach private packs, worlds or raw reports.
 
 ## CLI
 

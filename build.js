@@ -15,7 +15,7 @@ const engine=[
   "const {snapshot,preview,compare}=require('./changes')",
   read('src/worker.js')
 ].join('\n')
-const ui=read('src/routes.js')+'\n'+read('src/optimize.js')+'\n'+read('src/plan.js')+'\n'+read('src/presentation.js')+'\n'+read('src/interface.js')+'\n'+read('src/order.js')
+const ui=read('src/routes.js')+'\n'+read('src/optimize.js')+'\n'+read('src/plan.js')+'\n'+read('src/locale.js')+'\n'+read('src/presentation.js')+'\n'+read('src/interface.js')+'\n'+read('src/order.js')+'\n'+read('src/feedback.js')+'\n'+read('src/experience.js')
 if(/<\/script/i.test(engine+ui))throw Error('Unsafe script boundary')
 const html=read('src/view.html').replace('<!DOCTYPE html>','<!DOCTYPE html>\n<!--\n'+read('LICENSE')+'-->')
   .replace('/*ENGINE*/',()=>engine).replace('/*INTERFACE*/',()=>ui).replace('@@VERSION@@',require('./package.json').version)

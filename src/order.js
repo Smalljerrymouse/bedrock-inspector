@@ -19,9 +19,9 @@ function updateRows(){
     }
     const remove=row.querySelector('.remove')
     remove.hidden=rows.length===1
-    remove.setAttribute('aria-label','移除目标 '+(i+1))
+    remove.setAttribute('aria-label',t('移除目标 ')+(i+1))
   }
-  $('goalCount').textContent=rows.length+' / 16 个目标'
+  $('goalCount').textContent=rows.length+t(' / 16 个目标')
   $('addGoal').disabled=rows.length>=16
   if(!explicitStrategy)$('optimize').value=rows.length>1?'materials':'default'
   invalidatePlan()
@@ -29,13 +29,14 @@ function updateRows(){
 function showRecipeChoices(row,recipe=''){
   const [target,,select]=goalFields(row)
   const choices=recipeChoices.get(target.value.trim())
-  select.replaceChildren(new Option('自动选择',''))
+  select.replaceChildren(new Option(t('自动选择'),''))
   for(const name of choices||[])select.append(new Option(name,name))
   if(recipe&&choices?.has(recipe))select.value=recipe
 }
 function addGoal(id='',n='1',recipe=''){
   if(goalRows().length>=16)return
   const row=goalTemplate.cloneNode(true)
+  localizeGoal(row)
   const [target,count]=goalFields(row)
   target.value=id
   count.value=n
@@ -94,7 +95,7 @@ function showAuditHits(){
   $('auditMore').hidden=auditCount>=auditHits.length
 }
 $('auditMore').onclick=showAuditHits
-function showProduction(){
+function showProduction(refresh=false){
   for(const side of [report,payload.before]){
     if(!side)continue
     for(const row of side.reachability.rules){
@@ -108,9 +109,21 @@ function showProduction(){
   if(!recipeChoices.size)return
   $('batchPanel').hidden=false
   const {costs,gains,truncated}=report.production
-  const notes=gains.length+' 条疑似净增 · '+costs.length+' 组用料差异'
-  $('batchTitle').textContent='生产计划与材料成本 · '+recipeChoices.size+' 种产出'
+  const notes=unitCount(gains.length,' 条疑似净增 · ')+unitCount(costs.length,' 组用料差异')
+  $('batchTitle').textContent=t('生产计划与材料成本 · ')+unitCount(recipeChoices.size,' 种产出')
   if(costs.length+gains.length)$('batchTitle').append(element('span',notes,'auditLabel'))
+  if(!refresh)populateOrder()
+  $('auditList').replaceChildren()
+  const previousCount=refresh?auditCount:0
+  auditCount=0
+  auditHits=[...gains,...costs]
+  $('auditPanel').hidden=!auditHits.length&&!truncated
+  $('auditTitle').textContent=(payload.kind?upgrading?t('新版复核 · '):t('预演后复核 · '):t('配方复核 · '))+notes
+  $('auditNote').textContent=t('只比较同种原料、相同产量的用量。净增按明确数量推演，需在副本核对工作台、解锁和优先级。')+
+    (truncated?t('部分组合达到上限，未能全部复核。'):'')
+  do{showAuditHits()}while(auditCount<Math.min(previousCount,auditHits.length))
+}
+function populateOrder(){
   const options=document.createDocumentFragment()
   for(const id of [...recipeChoices.keys()].sort())options.append(new Option(id,id))
   $('planTargets').append(options)
@@ -125,16 +138,10 @@ function showProduction(){
     $('planTarget').value=recipeChoices.keys().next().value
     showRecipeChoices(goalRows()[0])
   }
-  auditHits=[...gains,...costs]
-  $('auditPanel').hidden=!auditHits.length&&!truncated
-  $('auditTitle').textContent=(payload.kind?upgrading?'新版复核 · ':'预演后复核 · ':'配方复核 · ')+notes
-  $('auditNote').textContent='只比较同种原料、相同产量的用量。净增按明确数量推演，需在副本核对工作台、解锁和优先级。'+
-    (truncated?'部分组合达到上限，未能全部复核。':'')
-  showAuditHits()
 }
 function showOrder(parent,plan){
   const x=plan.current
-  const headline=plan.request.targets?plan.request.targets.length+' 个目标':demandText(plan.request)
+  const headline=plan.request.targets?unitCount(plan.request.targets.length,' 个目标'):demandText(plan.request)
   parent.append(element('h3',headline+' · '+planSummary(x)))
   const comparison=routeComparison(x)
   if(comparison){
@@ -144,13 +151,13 @@ function showOrder(parent,plan){
     for(const text of deliveryLines(x))box.append(element('code',text))
     if(comparison.alternatives.length){
       const panel=element('details','','alternatives')
-      panel.append(element('summary','查看备选路线 · '+comparison.alternatives.length))
+      panel.append(element('summary',t('查看备选路线 · ')+comparison.alternatives.length))
       for(const [i,[title,...lines]] of comparison.alternatives.entries()){
         const alt=element('section','')
         alt.append(element('strong',title))
         for(const line of lines)alt.append(element('code',line))
         const steps=element('details','','altSteps')
-        steps.append(element('summary','查看加工顺序'))
+        steps.append(element('summary',t('查看加工顺序')))
         for(const step of x.optimization.alternatives[i].steps){
           steps.append(element('code',describeStep(step).join('\n')))
         }
@@ -162,32 +169,32 @@ function showOrder(parent,plan){
     parent.append(box)
   }else for(const text of deliveryLines(x))parent.append(element('code',text))
   if(plan.before){
-    const box=element('div',(upgrading?'旧版':'预演前')+' · '+planSummary(plan.before),'delta')
+    const box=element('div',(upgrading?t('旧版'):t('预演前'))+' · '+planSummary(plan.before),'delta')
     if(plan.delta){
-      box.append(element('code','备料变化　'+amounts(plan.delta.materials,true)+'　· 批次变化 '+(plan.delta.batches>0?'+':'')+plan.delta.batches))
-    }else box.append(element('code','有一侧未能算齐，暂不比较总量。'))
+      box.append(element('code',t('备料变化　')+amounts(plan.delta.materials,true)+t('　· 批次变化 ')+(plan.delta.batches>0?'+':'')+plan.delta.batches))
+    }else box.append(element('code',t('有一侧未能算齐，暂不比较总量。')))
     parent.append(box)
   }
   if(x.reason)parent.append(element('p',(x.target?x.target+' · ':'')+planReasons[x.reason],'warn'))
   for(const m of x.missing.slice(0,50))parent.append(element('p',amounts([m])+' · '+planReasons[m.reason],'warn'))
-  if(x.missing.length>50||x.conditions.length>20)parent.append(element('p','其余缺口与条件见导出的 JSON。','hint'))
-  if(x.missing.length)parent.append(element('p','尚有缺口。下方仅列可核算的部分，不能当作完整清单。','hint'))
-  if(x.conditions.length)parent.append(element('p','条件来源需核对触发、次数限制与实际价格。','hint'))
+  if(x.missing.length>50||x.conditions.length>20)parent.append(element('p',t('其余缺口与条件见导出的 JSON。'),'hint'))
+  if(x.missing.length)parent.append(element('p',t('尚有缺口。下方仅列可核算的部分，不能当作完整清单。'),'hint'))
+  if(x.conditions.length)parent.append(element('p',t('条件来源需核对触发、次数限制与实际价格。'),'hint'))
   for(const row of x.conditions.slice(0,20))parent.append(element('code',row.id+' · '+row.at))
   if(x.batchCount===null)return
   const groups=element('div','','balances')
-  for(const [title,rows] of [['需备材料',x.materials],['动用库存',x.used],['完成后余料',x.surplus]]){
+  for(const [title,rows] of [[t('需备材料'),x.materials],[t('动用库存'),x.used],[t('完成后余料'),x.surplus]]){
     const box=element('div','')
     box.append(element('strong',title))
     for(const row of rows.slice(0,60))box.append(element('code',amounts([row])))
-    if(!rows.length)box.append(element('code','无'))
-    if(rows.length>60)box.append(element('code','其余见 JSON'))
+    if(!rows.length)box.append(element('code',t('无')))
+    if(rows.length>60)box.append(element('code',t('其余见 JSON')))
     groups.append(box)
   }
   parent.append(groups)
-  if(x.steps.length)parent.append(element('strong',x.missing.length?'待核对的加工顺序':'加工顺序'))
+  if(x.steps.length)parent.append(element('strong',x.missing.length?t('待核对的加工顺序'):t('加工顺序')))
   let n=0
-  const more=element('button','查看更多工序')
+  const more=element('button',t('查看更多工序'))
   function batch(){
     const until=Math.min(n+30,x.steps.length)
     while(n<until){
@@ -202,7 +209,7 @@ function showOrder(parent,plan){
   more.onclick=batch
   parent.append(more)
   batch()
-  parent.append(element('small',planCaution+(report.reachability.incomplete?' 部分输入未分析，请核对范围。':'')))
+  parent.append(element('small',t(planCaution)+(report.reachability.incomplete?t(' 部分输入未分析，请核对范围。'):'')))
 }
 function calculatePlan(){
   invalidatePlan()
@@ -217,9 +224,10 @@ function calculatePlan(){
     const order=batchPlanner.planReport(payload,{targets,stock,optimize:$('optimize').value,budget:value?Number(value):null})
     showOrder($('planResult'),order)
     payload.plan=order
+    if(lesson==='plan')drawLesson()
   }catch(err){
     invalidatePlan()
-    $('planError').textContent=err.message
+    message($('planError'),()=>diagnostic(err.message))
   }
 }
 $('calculate').onclick=calculatePlan
@@ -242,6 +250,6 @@ function useTarget(id,recipe){
     goalFields(row)[0].value=id
     showRecipeChoices(row,recipe)
     calculatePlan()
-  }else $('planError').textContent='已添加 16 个目标。请移除一项后再添加。'
+  }else message($('planError'),()=>t('已添加 16 个目标。请移除一项后再添加。'))
   $('batchPanel').scrollIntoView({block:'start'})
 }

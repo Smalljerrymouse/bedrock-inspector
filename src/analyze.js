@@ -219,6 +219,6 @@ function inspect({docs,warnings=[],reachOptions},trace){
     if(trace.values&&rows.length===1&&rows[0].value!==undefined)trace.values.set(key,canonical(rows[0].value))
   }
   const reachability=reach.report(coverage.invalid||coverage.unassigned||coverage.readErrors||ambiguousJSONCount||uncertain.size||(!packs.length&&!emptyPreview),spawnable)
-  return {version:'0.6.1',production:review(reachability),reachability,packs,worldLists:worlds.lists,files:docs.length,json:coverage.strict+coverage.relaxed,coverage,total,counts,issues,truncated:total>issues.length}
+  return {version:'0.6.2',production:review(reachability),reachability,packs,worldLists:worlds.lists,files:docs.length,json:coverage.strict+coverage.relaxed,coverage,total,counts,issues,truncated:total>issues.length}
 }
 if(typeof module!=='undefined')module.exports={inspect}

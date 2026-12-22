@@ -190,6 +190,7 @@ const fs=require('node:fs/promises')
   await page.click('#scanMode')
   await page.waitForSelector('#results .blank')
   assert.deepEqual(await parity(old),original)
+  await page.click('#clear') // Replace the current input explicitly. Samples otherwise open separately.
   await page.click('#demo')
   await page.waitForSelector('#list article:nth-child(3)')
   await page.click('#simulation summary')

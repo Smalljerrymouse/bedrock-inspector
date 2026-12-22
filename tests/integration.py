@@ -13,7 +13,7 @@ assert sorted(x['code'] for x in scan('tea.mcaddon',0)['issues'])==['CASE','DUP'
 for name in ['broken.zip','unsafe.zip']:
     assert 'READ' in [x['code'] for x in scan(name,1)['issues']]
 r=scan('review.mcaddon',1)
-assert r['version']=='0.6.1'
+assert r['version']=='0.6.2'
 assert sorted(i['code'] for i in r['issues'])==['DEP_VERSION','DUP','EMPTY_IMAGE','JSON_KEY','LANG_KEYS','RECIPE']
 assert r['coverage']['compared']==2 and r['coverage']['scripts']==1
 assert r['coverage']['relaxed']==1 and r['coverage']['relaxedFiles'][0].endswith('config.json')
@@ -21,7 +21,7 @@ assert {x['topic'] for x in r['issues']}=={'files','packs','recipes','assets'}
 assert r['counts']==dict(error=2,warn=2,note=2)
 assert r['packs'][0]['dependencies'][0]['actual']=='1.0.0'
 plain=subprocess.run(['node','cli.js','tests/generated/review.mcaddon'],capture_output=True)
-assert plain.returncode==1 and '脚本' in plain.stdout.decode() and '0.6.1' in plain.stdout.decode()
+assert plain.returncode==1 and '脚本' in plain.stdout.decode() and '0.6.2' in plain.stdout.decode()
 
 args=['node','cli.js','tests/generated/checkup.mcaddon','tests/generated/world_behavior_packs.json','tests/generated/world_resource_packs.json']
 check=subprocess.run([*args,'--json'],capture_output=True)
