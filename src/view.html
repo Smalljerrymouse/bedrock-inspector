@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Bedrock Inspector · 基岩版模组体检</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6ef;color:#193e3a;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#133d37;color:#fafff6;border-bottom:4px solid #a1d777}main,.bar{width:min(1080px,92%);margin:auto}
+.bar,nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar{padding:16px 0;font:bold 20px system-ui}.bar small{margin-left:auto;color:#c3e9b7;font:13px system-ui}
+h1{font-size:clamp(25px,4vw,34px);margin:0;letter-spacing:1px}h2{font-size:19px;margin:0}p{margin:5px 0 15px;color:#526866}
+.hero{margin:24px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;border:2px dashed #a6bfb0;border-radius:16px;padding:22px 32px}
+.hero.over{background:#def4cb;border-color:#246f50}button,input,select{font:inherit;border:1px solid #bfd1c7;color:#1b5143;background:white;border-radius:8px;padding:8px 13px;max-width:100%}
+button,select,summary{cursor:pointer}button{font-weight:600}button:hover{background:#edf6e6;border-color:#568964}.primary{background:#14634d;color:white;border-color:#14634d}.primary:hover{background:#254d3f}
+:focus-visible{outline:3px solid #d9a22d;outline-offset:2px}#art{width:202px;flex-shrink:0}
+.info{margin:12px 0;font-size:14px;color:#45615a}#status{overflow-wrap:anywhere;flex:1;min-width:150px}#clear{font-size:14px;padding:6px 10px;background:transparent}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 22px}
+.stats button{display:flex;align-items:center;justify-content:space-between;border:1px solid #d5e2db;padding:12px 18px;border-radius:12px}
+.stats button[aria-pressed=true]{border-color:#25705b;box-shadow:inset 0 0 0 1px #25705b;background:#edfaee}
+.stats b{font:700 27px system-ui;display:block;padding:0 6px;border-radius:6px}
+.row{justify-content:space-between}#list article,details,.blank{background:white;border:1px solid #dce5dc;border-radius:12px;margin:12px 0;padding:16px 20px;overflow-wrap:anywhere}
+details{padding:12px 18px}summary{font-weight:600}#coverage{padding:10px 0;color:#526866;font-size:14px}
+#packs section{border-top:1px solid #e3eae4;padding:10px 0 4px}#packs code{margin-top:3px}#packs p{margin:4px 0 0;font-size:14px}
+.error{color:#a53833;background:#fff0ed}.warn{color:#8a5300;background:#fff2cd}.note{color:#285e92;background:#e9f2ff}
+article span{border-radius:5px;margin-right:10px;padding:3px 8px;font-size:13px;white-space:nowrap}article strong{font-size:16px}
+article p{margin:10px 0 0}code{display:block;font:13px/1.55 Consolas,monospace;white-space:pre-wrap;margin-top:7px;color:#48635c;overflow-wrap:anywhere}
+footer{padding:16px 0 32px;color:#566964;font-size:13px}.blank{padding:24px}
+.sameIssue{background:#f6f9f5;padding:8px 12px;margin:8px 0 0;color:#345e54;font-size:14px}
+.sameIssue code{border-top:1px solid #dae6dd;padding-top:8px}
+#matched{font-size:14px;font-weight:400;margin-left:8px;color:#537367}
+@media(max-width:900px){.filters nav{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.filters nav>*{min-width:0}#query{grid-column:1/-1;width:100%}}
+@media(max-width:740px){#art{display:none}.hero{padding:16px;margin-top:16px}.hero nav{gap:6px}.hero p{font-size:14px}
+.stats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}.stats button{padding:7px 12px}.stats b{font-size:22px}
+.bar{font-size:17px;gap:7px}.bar small{font-size:11px}button,input,select{padding:8px 7px;font-size:14px}.row{gap:8px}#list article,details{padding:12px}
+article strong{display:block;margin:6px 0}#status{font-size:13px}#clear{font-size:13px;padding:6px}.filters nav>*{padding:9px 3px}}
+@media(max-width:360px){.bar small{font-size:10px}.bar svg{width:25px}.hero nav button{font-size:13px}.hero{padding:13px}}
+#worlds section{background:#f4f8f2;border-radius:9px;margin:8px 0;padding:11px 14px}
+#worlds p{margin:6px 0 0;font-size:14px}#worlds code{margin-top:2px}
+#worlds .mismatch{font-weight:650;color:#884a01}
+@media(max-width:740px){.hero>div{width:100%}.hero nav{display:grid;grid-template-columns:1fr 1fr}.hero nav button{font-size:14px}}
+[hidden]{display:none!important}
+button:disabled{opacity:.55;cursor:default}
+#mode{margin:22px 0 14px;gap:4px;background:#e2ece2;width:fit-content;padding:4px;border-radius:12px}
+#mode button{background:transparent;border:0;color:#45665a;padding:8px 20px}
+#mode [aria-pressed=true]{background:#fff;color:#18553f;box-shadow:0 1px 5px #294d4030}
+#drop{margin-top:0}
+#comparePanel,#impact{margin:12px 0;padding:22px 26px;border:1px solid #d5e2db;border-radius:16px;overflow-wrap:anywhere}
+#comparePanel{background:white}
+#comparePanel h1{font-size:24px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:14px}
+.side{border:2px dashed #b6cdbd;background:#f7faf5;border-radius:12px;padding:14px 18px;min-width:0}
+.side.over{background:#def4cb;border-color:#246f50}
+.side h2{font-size:17px}.side p{font-size:14px;margin-bottom:10px}.side nav{gap:7px}
+.subtle{border:0;background:transparent;color:#517467;padding:5px 6px;font-size:14px}
+#simulation{border-left:4px solid #489067}#simulation summary{color:#20583f}
+.hint{font-size:14px;margin:6px 0}
+#choices section,#impact section{border-top:1px solid #dfebe2;margin-top:8px;padding-top:8px}
+#choices section>div{flex:1;min-width:0}
+#choices code,#impact code{margin-top:2px}
+#choices section.off{color:#924916}
+#impact{background:#e6f1e9;border-color:#c3dccb}
+#impact p{margin:4px 0 10px;font-size:14px}
+#impact .warn{padding:8px 12px;border-radius:8px}
+#impact details{margin:8px 0;border-color:#d4e3d8}
+#impact details:last-child{margin-bottom:0}
+#impact #added{border-left:4px solid #db903d}
+#impact button{margin-top:10px}
+#impact h2{color:#194f3c;font-size:21px}
+#reportHeading{margin:20px 0 6px}
+@media(max-width:740px){
+#mode{width:100%;display:grid;grid-template-columns:1.4fr 1fr;margin:14px 0}
+#mode button{padding:8px 2px}
+.sides{grid-template-columns:1fr;gap:9px}
+.side,#impact,#comparePanel{padding:12px}
+#impact h2,#comparePanel h1{font-size:19px}
+#impact details{padding:10px}
+#comparePanel nav{gap:6px}
+#choices strong{font-size:14px}
+}
+#pathPanel{border:1px solid #b7d3c3;border-left:4px solid #26765a}
+#pathTitle{color:#1a5c49}
+.pathControls{border-radius:12px;background:#eff5ee;padding:13px 16px;font-size:14px;margin:12px 0}
+.pathControls .row{justify-content:flex-start;gap:8px;margin:7px 0}
+#startMaterials,#pathQuery{flex:1;min-width:190px}
+.check{display:flex;align-items:center;gap:6px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:#286047;margin-left:0}
+#startReport,#skipReport,#pathList{font-size:14px}
+#startReport{color:#48635c;margin-top:5px}
+#pathValidation{color:#97352b}
+.pathFilters{margin-top:14px;gap:8px}
+#pathList details{padding:10px 14px;margin:8px 0}
+#pathList summary span{font-size:13px;display:inline-block;border-radius:6px;padding:1px 7px;margin:0 8px 0 4px}
+#pathList .route{color:#1a6545;background:#e1f4e6}
+#pathList code{font-size:13px}
+#pathList code.flow{background:#f5f7f2;padding:7px 10px;border-radius:6px;color:#244e46;font-weight:600}
+@media(max-width:740px){
+#pathTitle{font-size:14px}
+.pathControls{padding:10px}
+#startMaterials,#pathQuery{flex-basis:100%;width:100%;min-width:0}
+.pathFilters select,.pathControls button{flex:1;min-width:0}
+#pathList details{padding:9px}
+}
+#batchPanel{border:1px solid #aecbbb;border-left:4px solid #25795c}
+#batchTitle{font-size:16px;color:#14543f}
+.planForm{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:10px 16px;align-items:end;background:#eff5ee;border-radius:12px;padding:14px 18px}
+.planBlock{grid-column:1/-1;min-width:0}
+.planRow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(106px,.45fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.planRow+.planRow{margin-top:10px;padding-top:10px;border-top:1px solid #cedfd2}
+.planRow .remove{color:#8c422d;background:transparent;border-color:transparent;padding:9px}
+.planRow .remove:hover{background:#ffefe0}
+.goalActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#526866}
+#addGoal{padding:6px 12px;color:#14634d}
+#planStock{min-height:73px}
+#planResult .choice{border:1px solid #c8dfcf;background:#f5faf4;border-radius:10px;padding:10px 14px;font-size:14px}
+.choice strong{color:#14634d}
+.choice p{margin:3px 0}
+#planResult .alternatives{padding:8px 12px;margin:8px 0 0}
+.alternatives section{border-top:1px solid #e1eae2;padding-top:8px;margin-top:8px}
+.alternatives code{margin:3px 0}
+.alternatives .altSteps{padding:4px 8px;margin:5px 0 8px;background:#f4f7f3;border:0;font-size:13px}
+.altSteps code{margin:9px 0}
+.auditLabel{display:inline-block;font-size:13px;color:#795324;margin-left:10px;font-weight:500}
+.planForm label{font-weight:600;font-size:14px;min-width:0}
+.planForm textarea{resize:vertical;overflow-wrap:anywhere;background:#fff;border:1px solid #bed2c8}
+.planForm input,.planForm textarea,.planForm select{font:400 15px/1.5 system-ui;color:#134c3d;display:block;width:100%;margin-top:4px;padding:9px;border-radius:8px}
+.planForm button{margin:0}
+#planError{color:#9e3922;margin-top:6px}
+#planResult h3{font-size:17px;margin:14px 0 6px}
+#planResult .warn{padding:8px 10px;border-radius:6px}
+.balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.balances div{background:#f4f7f3;border:1px solid #dbe5dc;padding:10px 14px;border-radius:10px;font-size:14px}
+.balances div:first-child{background:#e8f6e9;border-color:#b8d4bd}
+.balances code{font-size:14px;margin:4px 0;color:#213f38}
+.operation{padding:10px 14px;border-left:3px solid #91baa4;background:#f6f9f5;margin-bottom:8px;border-radius:2px 8px 8px 2px}
+.operation strong{font-size:14px}.operation code{margin:3px 0}
+#planResult small{display:block;color:#4e665f;margin:10px 0}
+#planResult .delta{padding:10px 14px;background:#eff4ff;border-radius:9px;margin-top:12px}
+#auditPanel{background:#fffaf1;border-color:#ead6b0;margin-top:14px}
+#auditPanel summary{color:#704918}
+#auditList section{border-top:1px solid #eadfc9;padding:10px 0}
+#auditList code{margin-top:3px}
+.pathCard button{margin-top:8px;font-size:13px;padding:5px 9px}
+@media(max-width:700px){
+.planForm{grid-template-columns:minmax(0,1fr);padding:10px;gap:7px}
+.planForm nav{gap:8px}.planForm nav button{flex:1}
+.planRow{grid-template-columns:minmax(0,1fr) 88px;gap:6px 8px}
+.planRow .remove{justify-self:center}
+.planRow .pickRecipe:has(+button[hidden]){grid-column:1/-1}
+.planForm input,.planForm select,.planForm textarea{font-size:14px;padding:8px 5px}
+.planForm .goalActions{justify-content:space-between;margin:3px 0 6px}
+#planResult .choice,#planResult .alternatives{padding:8px}
+.balances{grid-template-columns:1fr;gap:6px}
+#batchTitle{font-size:14px}
+#planResult h3{font-size:15px}
+.auditLabel{display:block;margin-left:18px}
+}
+</style>
+<header><div class="bar"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="#b4e782" d="M1 8 16 0 31 8 16 16Z"/><path fill="#6bbb80" d="M1 10 15 18V34L1 26Z"/><path fill="#40937b" d="M17 18 31 10V26L17 34Z"/></svg> Bedrock Inspector <small>离线运行　v@@VERSION@@</small></div></header>
+<main>
+<nav id="mode" aria-label="选择检查模式"><button id="scanMode" aria-pressed="true">模组检查与卸载预演</button><button id="upgradeMode" aria-pressed="false">升级差异</button></nav>
+<section id="comparePanel" hidden>
+<h1>对照两套模组</h1><p>把准备更新的包分别放在两侧。一起使用的依赖包和世界清单，建议两边都加上。</p>
+<div class="sides"><section id="oldSide" class="side">
+<div class="row"><h2>旧版</h2><button id="oldReset" class="subtle" disabled>清空旧版</button></div>
+<p id="oldNames">拖入压缩包或世界清单</p>
+<nav><button id="oldPick">＋ 添加文件</button><button id="oldFolder">添加文件夹</button></nav>
+<input hidden type="file" multiple id="oldFiles" accept=".zip,.mcaddon,.mcpack,.json"><input type="file" multiple hidden webkitdirectory id="oldDirs">
+</section><section id="newSide" class="side">
+<div class="row"><h2>新版</h2><button id="newReset" class="subtle" disabled>清空新版</button></div>
+<p id="newNames">拖入压缩包或世界清单</p>
+<nav><button id="newPick">＋ 添加文件</button><button id="newFolder">添加文件夹</button></nav>
+<input hidden type="file" multiple id="newFiles" accept=".zip,.mcaddon,.mcpack,.json"><input type="file" multiple hidden webkitdirectory id="newDirs">
+</section></div>
+<nav><button id="compare" class="primary" disabled>开始对比</button><button id="swap" disabled>交换两侧</button><button id="compareDemo">试用示例</button></nav>
+</section>
+<section class="hero" id="drop"><div><h1>一起检查你的模组</h1><p>拖入 .mcaddon、.mcpack 或 .zip 文件。<br>也可选文件夹，或添加世界包清单核对版本。</p>
+<nav><button class="primary" id="pick">＋ 添加模组</button><button id="folder">添加文件夹</button><button id="world" title="选择 world_behavior_packs.json 或 world_resource_packs.json">添加世界清单</button><button id="demo">试用示例</button></nav></div>
+<svg id="art" viewBox="0 0 220 155" aria-hidden="true"><ellipse cx="106" cy="129" rx="95" ry="14" fill="#eff4ea"/>
+<g stroke="#214c40" stroke-width="3" stroke-linejoin="round"><path d="M25 54 95 18 165 54 95 91Z" fill="#b7df89"/><path d="M25 54 95 91V142L25 105Z" fill="#7bbb84"/><path d="M95 91 165 54V105L95 142Z" fill="#49977a"/>
+<path d="M60 36 130 73V94M130 36 60 73V94" fill="none"/><circle cx="146" cy="61" r="35" fill="#f4fff7" fill-opacity=".93" stroke-width="7"/><path d="m172 87 32 33" stroke-width="13" stroke-linecap="round"/><path d="m131 60 11 11 19-21" fill="none" stroke="#27845d" stroke-width="6"/></g><path d="m48 10 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#e9ab47"/></svg></section>
+<input type="file" multiple hidden id="files" accept=".zip,.mcaddon,.mcpack,.json"><input type="file" multiple hidden webkitdirectory id="dirs">
+<input type="file" multiple hidden id="worldfiles" accept=".json">
+<div class="row info"><div id="status" role="status">仅在本机读取文件，不修改原包。</div><button id="clear" hidden>清空当前页</button></div>
+<details id="simulation" hidden><summary id="simTitle">卸载预演</summary>
+<p class="hint">按原始列表临时停用一个或多个包。随时可以恢复，文件和世界清单都不会被改动。</p>
+<div id="choices"></div><div class="row"><p class="hint" id="selected"></p><button id="restore" class="subtle" hidden>全部恢复</button></div></details>
+<section id="impact" hidden></section>
+<section id="results" hidden>
+<h2 id="reportHeading" hidden></h2>
+<details id="batchPanel" hidden>
+<summary id="batchTitle">材料成本与生产链</summary>
+<p class="hint">合并目标，共用库存和本次产出的余料。已有成品只抵扣原料。可单独锁定目标配方。</p>
+<div class="planForm" id="planForm">
+<datalist id="planTargets"></datalist>
+<div id="planRows" class="planBlock">
+<div class="planRow">
+<label>目标物品 ID<input type="text" id="planTarget" class="target" list="planTargets" placeholder="输入或选择 ID" autocomplete="off"></label>
+<label>新做数量<input id="planCount" class="count" type="number" value="1" min="1" max="1000000" inputmode="numeric"></label>
+<label class="pickRecipe">目标配方<select id="planRecipe" class="recipe"></select></label>
+<button class="remove" hidden>移除</button>
+</div>
+</div>
+<div class="goalActions planBlock"><button id="addGoal">＋ 添加目标</button><span id="goalCount"></span></div>
+<label>路线策略<select id="optimize"><option value="materials">优先省材料</option><option value="batches">优先少做几批</option><option value="default" selected>默认路线 · 按填写顺序</option></select></label>
+<label>材料预算（件）<input id="planBudget" type="number" min="1" placeholder="可不填，仅提示超支" inputmode="numeric"></label>
+<label>共用库存（可选）<textarea id="planStock" rows="2" placeholder="minecraft:bamboo=3，逗号分隔" autocomplete="off"></textarea></label>
+<nav><button class="primary" id="calculate">核算成本</button><button id="clearPlan">重置</button></nav>
+</div>
+<div id="planError" role="alert"></div><div id="planResult" aria-live="polite"></div>
+<details id="auditPanel" hidden><summary id="auditTitle"></summary><p class="hint" id="auditNote"></p><div id="auditList"></div>
+<button id="auditMore" hidden>更多线索</button></details>
+</details>
+<details id="pathPanel" hidden>
+<summary id="pathTitle"></summary>
+<p class="hint" id="pathNote"></p>
+<div class="pathControls">
+<label for="startMaterials">手动补充已有材料</label>
+<div class="row">
+<input id="startMaterials" autocomplete="off" placeholder="例 garden:seed，多个 ID 用逗号分隔">
+<button class="primary" id="applyPaths">重新分析</button><button id="resetPaths">恢复默认</button>
+</div>
+<label class="check"><input type="checkbox" id="useCommon" checked> 假设常用原版材料可以获得</label>
+<div id="startReport"></div><div id="pathValidation" role="status"></div>
+</div>
+<div id="skipReport"></div>
+<nav class="pathFilters">
+<select id="pathKind" aria-label="分析方式"><option value="item">按产出物品</option><option value="recipe">逐张配方</option></select>
+<select id="pathStatus" aria-label="可达性"><option value="">全部状态</option><option value="route">有材料路径</option><option value="conditional">依赖条件</option><option value="cycle">循环待解</option><option value="unknown">起点待查</option></select>
+<input type="search" id="pathQuery" placeholder="搜索物品或配方 ID" aria-label="查找产出">
+</nav>
+<p class="hint" id="pathCount"></p>
+<div id="pathList"></div><button id="morePaths" hidden>更多路径</button>
+</details>
+<details id="details"><summary id="summary"></summary><div id="coverage"></div><div id="worlds"></div><div id="packs"></div></details>
+<div class="stats" id="stats"></div>
+<div class="row filters"><h2>检查结果<span id="matched" aria-live="polite"></span></h2><nav>
+<input type="search" id="query" placeholder="搜索包名、ID 或路径" aria-label="搜索">
+<select id="topic" aria-label="检查类别"><option value="">全部类别</option><option value="packs">包与依赖</option><option value="recipes">配方</option><option value="assets">资源与引用</option><option value="files">文件解析</option></select>
+<select id="level" aria-label="级别"><option value="">所有级别</option><option value="error">错误</option><option value="warn">需核对</option><option value="note">提示</option></select>
+<button id="export" title="导出未筛选的报告，预演和升级包含前后两份检查与差异">导出 JSON</button></nav></div>
+<div id="list"></div><button id="more" hidden>查看更多</button>
+</section>
+<footer>静态检查无法确认游戏内表现。请先备份世界，再调整包顺序或移除模组。导出报告含包名、路径和已核算的库存信息，分享前请核对。</footer>
+</main>
+<script type="text/plain" id="engine">/*ENGINE*/</script>
+<script>/*INTERFACE*/</script></html>

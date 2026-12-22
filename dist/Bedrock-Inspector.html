@@ -1,0 +1,3563 @@
+<!DOCTYPE html>
+<!--
+MIT License
+
+Copyright (c) 2026 Bedrock Inspector contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Bedrock Inspector · 基岩版模组体检</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6ef;color:#193e3a;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#133d37;color:#fafff6;border-bottom:4px solid #a1d777}main,.bar{width:min(1080px,92%);margin:auto}
+.bar,nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar{padding:16px 0;font:bold 20px system-ui}.bar small{margin-left:auto;color:#c3e9b7;font:13px system-ui}
+h1{font-size:clamp(25px,4vw,34px);margin:0;letter-spacing:1px}h2{font-size:19px;margin:0}p{margin:5px 0 15px;color:#526866}
+.hero{margin:24px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;border:2px dashed #a6bfb0;border-radius:16px;padding:22px 32px}
+.hero.over{background:#def4cb;border-color:#246f50}button,input,select{font:inherit;border:1px solid #bfd1c7;color:#1b5143;background:white;border-radius:8px;padding:8px 13px;max-width:100%}
+button,select,summary{cursor:pointer}button{font-weight:600}button:hover{background:#edf6e6;border-color:#568964}.primary{background:#14634d;color:white;border-color:#14634d}.primary:hover{background:#254d3f}
+:focus-visible{outline:3px solid #d9a22d;outline-offset:2px}#art{width:202px;flex-shrink:0}
+.info{margin:12px 0;font-size:14px;color:#45615a}#status{overflow-wrap:anywhere;flex:1;min-width:150px}#clear{font-size:14px;padding:6px 10px;background:transparent}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 22px}
+.stats button{display:flex;align-items:center;justify-content:space-between;border:1px solid #d5e2db;padding:12px 18px;border-radius:12px}
+.stats button[aria-pressed=true]{border-color:#25705b;box-shadow:inset 0 0 0 1px #25705b;background:#edfaee}
+.stats b{font:700 27px system-ui;display:block;padding:0 6px;border-radius:6px}
+.row{justify-content:space-between}#list article,details,.blank{background:white;border:1px solid #dce5dc;border-radius:12px;margin:12px 0;padding:16px 20px;overflow-wrap:anywhere}
+details{padding:12px 18px}summary{font-weight:600}#coverage{padding:10px 0;color:#526866;font-size:14px}
+#packs section{border-top:1px solid #e3eae4;padding:10px 0 4px}#packs code{margin-top:3px}#packs p{margin:4px 0 0;font-size:14px}
+.error{color:#a53833;background:#fff0ed}.warn{color:#8a5300;background:#fff2cd}.note{color:#285e92;background:#e9f2ff}
+article span{border-radius:5px;margin-right:10px;padding:3px 8px;font-size:13px;white-space:nowrap}article strong{font-size:16px}
+article p{margin:10px 0 0}code{display:block;font:13px/1.55 Consolas,monospace;white-space:pre-wrap;margin-top:7px;color:#48635c;overflow-wrap:anywhere}
+footer{padding:16px 0 32px;color:#566964;font-size:13px}.blank{padding:24px}
+.sameIssue{background:#f6f9f5;padding:8px 12px;margin:8px 0 0;color:#345e54;font-size:14px}
+.sameIssue code{border-top:1px solid #dae6dd;padding-top:8px}
+#matched{font-size:14px;font-weight:400;margin-left:8px;color:#537367}
+@media(max-width:900px){.filters nav{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.filters nav>*{min-width:0}#query{grid-column:1/-1;width:100%}}
+@media(max-width:740px){#art{display:none}.hero{padding:16px;margin-top:16px}.hero nav{gap:6px}.hero p{font-size:14px}
+.stats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}.stats button{padding:7px 12px}.stats b{font-size:22px}
+.bar{font-size:17px;gap:7px}.bar small{font-size:11px}button,input,select{padding:8px 7px;font-size:14px}.row{gap:8px}#list article,details{padding:12px}
+article strong{display:block;margin:6px 0}#status{font-size:13px}#clear{font-size:13px;padding:6px}.filters nav>*{padding:9px 3px}}
+@media(max-width:360px){.bar small{font-size:10px}.bar svg{width:25px}.hero nav button{font-size:13px}.hero{padding:13px}}
+#worlds section{background:#f4f8f2;border-radius:9px;margin:8px 0;padding:11px 14px}
+#worlds p{margin:6px 0 0;font-size:14px}#worlds code{margin-top:2px}
+#worlds .mismatch{font-weight:650;color:#884a01}
+@media(max-width:740px){.hero>div{width:100%}.hero nav{display:grid;grid-template-columns:1fr 1fr}.hero nav button{font-size:14px}}
+[hidden]{display:none!important}
+button:disabled{opacity:.55;cursor:default}
+#mode{margin:22px 0 14px;gap:4px;background:#e2ece2;width:fit-content;padding:4px;border-radius:12px}
+#mode button{background:transparent;border:0;color:#45665a;padding:8px 20px}
+#mode [aria-pressed=true]{background:#fff;color:#18553f;box-shadow:0 1px 5px #294d4030}
+#drop{margin-top:0}
+#comparePanel,#impact{margin:12px 0;padding:22px 26px;border:1px solid #d5e2db;border-radius:16px;overflow-wrap:anywhere}
+#comparePanel{background:white}
+#comparePanel h1{font-size:24px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:14px}
+.side{border:2px dashed #b6cdbd;background:#f7faf5;border-radius:12px;padding:14px 18px;min-width:0}
+.side.over{background:#def4cb;border-color:#246f50}
+.side h2{font-size:17px}.side p{font-size:14px;margin-bottom:10px}.side nav{gap:7px}
+.subtle{border:0;background:transparent;color:#517467;padding:5px 6px;font-size:14px}
+#simulation{border-left:4px solid #489067}#simulation summary{color:#20583f}
+.hint{font-size:14px;margin:6px 0}
+#choices section,#impact section{border-top:1px solid #dfebe2;margin-top:8px;padding-top:8px}
+#choices section>div{flex:1;min-width:0}
+#choices code,#impact code{margin-top:2px}
+#choices section.off{color:#924916}
+#impact{background:#e6f1e9;border-color:#c3dccb}
+#impact p{margin:4px 0 10px;font-size:14px}
+#impact .warn{padding:8px 12px;border-radius:8px}
+#impact details{margin:8px 0;border-color:#d4e3d8}
+#impact details:last-child{margin-bottom:0}
+#impact #added{border-left:4px solid #db903d}
+#impact button{margin-top:10px}
+#impact h2{color:#194f3c;font-size:21px}
+#reportHeading{margin:20px 0 6px}
+@media(max-width:740px){
+#mode{width:100%;display:grid;grid-template-columns:1.4fr 1fr;margin:14px 0}
+#mode button{padding:8px 2px}
+.sides{grid-template-columns:1fr;gap:9px}
+.side,#impact,#comparePanel{padding:12px}
+#impact h2,#comparePanel h1{font-size:19px}
+#impact details{padding:10px}
+#comparePanel nav{gap:6px}
+#choices strong{font-size:14px}
+}
+#pathPanel{border:1px solid #b7d3c3;border-left:4px solid #26765a}
+#pathTitle{color:#1a5c49}
+.pathControls{border-radius:12px;background:#eff5ee;padding:13px 16px;font-size:14px;margin:12px 0}
+.pathControls .row{justify-content:flex-start;gap:8px;margin:7px 0}
+#startMaterials,#pathQuery{flex:1;min-width:190px}
+.check{display:flex;align-items:center;gap:6px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:#286047;margin-left:0}
+#startReport,#skipReport,#pathList{font-size:14px}
+#startReport{color:#48635c;margin-top:5px}
+#pathValidation{color:#97352b}
+.pathFilters{margin-top:14px;gap:8px}
+#pathList details{padding:10px 14px;margin:8px 0}
+#pathList summary span{font-size:13px;display:inline-block;border-radius:6px;padding:1px 7px;margin:0 8px 0 4px}
+#pathList .route{color:#1a6545;background:#e1f4e6}
+#pathList code{font-size:13px}
+#pathList code.flow{background:#f5f7f2;padding:7px 10px;border-radius:6px;color:#244e46;font-weight:600}
+@media(max-width:740px){
+#pathTitle{font-size:14px}
+.pathControls{padding:10px}
+#startMaterials,#pathQuery{flex-basis:100%;width:100%;min-width:0}
+.pathFilters select,.pathControls button{flex:1;min-width:0}
+#pathList details{padding:9px}
+}
+#batchPanel{border:1px solid #aecbbb;border-left:4px solid #25795c}
+#batchTitle{font-size:16px;color:#14543f}
+.planForm{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:10px 16px;align-items:end;background:#eff5ee;border-radius:12px;padding:14px 18px}
+.planBlock{grid-column:1/-1;min-width:0}
+.planRow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(106px,.45fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.planRow+.planRow{margin-top:10px;padding-top:10px;border-top:1px solid #cedfd2}
+.planRow .remove{color:#8c422d;background:transparent;border-color:transparent;padding:9px}
+.planRow .remove:hover{background:#ffefe0}
+.goalActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#526866}
+#addGoal{padding:6px 12px;color:#14634d}
+#planStock{min-height:73px}
+#planResult .choice{border:1px solid #c8dfcf;background:#f5faf4;border-radius:10px;padding:10px 14px;font-size:14px}
+.choice strong{color:#14634d}
+.choice p{margin:3px 0}
+#planResult .alternatives{padding:8px 12px;margin:8px 0 0}
+.alternatives section{border-top:1px solid #e1eae2;padding-top:8px;margin-top:8px}
+.alternatives code{margin:3px 0}
+.alternatives .altSteps{padding:4px 8px;margin:5px 0 8px;background:#f4f7f3;border:0;font-size:13px}
+.altSteps code{margin:9px 0}
+.auditLabel{display:inline-block;font-size:13px;color:#795324;margin-left:10px;font-weight:500}
+.planForm label{font-weight:600;font-size:14px;min-width:0}
+.planForm textarea{resize:vertical;overflow-wrap:anywhere;background:#fff;border:1px solid #bed2c8}
+.planForm input,.planForm textarea,.planForm select{font:400 15px/1.5 system-ui;color:#134c3d;display:block;width:100%;margin-top:4px;padding:9px;border-radius:8px}
+.planForm button{margin:0}
+#planError{color:#9e3922;margin-top:6px}
+#planResult h3{font-size:17px;margin:14px 0 6px}
+#planResult .warn{padding:8px 10px;border-radius:6px}
+.balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.balances div{background:#f4f7f3;border:1px solid #dbe5dc;padding:10px 14px;border-radius:10px;font-size:14px}
+.balances div:first-child{background:#e8f6e9;border-color:#b8d4bd}
+.balances code{font-size:14px;margin:4px 0;color:#213f38}
+.operation{padding:10px 14px;border-left:3px solid #91baa4;background:#f6f9f5;margin-bottom:8px;border-radius:2px 8px 8px 2px}
+.operation strong{font-size:14px}.operation code{margin:3px 0}
+#planResult small{display:block;color:#4e665f;margin:10px 0}
+#planResult .delta{padding:10px 14px;background:#eff4ff;border-radius:9px;margin-top:12px}
+#auditPanel{background:#fffaf1;border-color:#ead6b0;margin-top:14px}
+#auditPanel summary{color:#704918}
+#auditList section{border-top:1px solid #eadfc9;padding:10px 0}
+#auditList code{margin-top:3px}
+.pathCard button{margin-top:8px;font-size:13px;padding:5px 9px}
+@media(max-width:700px){
+.planForm{grid-template-columns:minmax(0,1fr);padding:10px;gap:7px}
+.planForm nav{gap:8px}.planForm nav button{flex:1}
+.planRow{grid-template-columns:minmax(0,1fr) 88px;gap:6px 8px}
+.planRow .remove{justify-self:center}
+.planRow .pickRecipe:has(+button[hidden]){grid-column:1/-1}
+.planForm input,.planForm select,.planForm textarea{font-size:14px;padding:8px 5px}
+.planForm .goalActions{justify-content:space-between;margin:3px 0 6px}
+#planResult .choice,#planResult .alternatives{padding:8px}
+.balances{grid-template-columns:1fr;gap:6px}
+#batchTitle{font-size:14px}
+#planResult h3{font-size:15px}
+.auditLabel{display:block;margin-left:18px}
+}
+</style>
+<header><div class="bar"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="#b4e782" d="M1 8 16 0 31 8 16 16Z"/><path fill="#6bbb80" d="M1 10 15 18V34L1 26Z"/><path fill="#40937b" d="M17 18 31 10V26L17 34Z"/></svg> Bedrock Inspector <small>离线运行　v0.6.1</small></div></header>
+<main>
+<nav id="mode" aria-label="选择检查模式"><button id="scanMode" aria-pressed="true">模组检查与卸载预演</button><button id="upgradeMode" aria-pressed="false">升级差异</button></nav>
+<section id="comparePanel" hidden>
+<h1>对照两套模组</h1><p>把准备更新的包分别放在两侧。一起使用的依赖包和世界清单，建议两边都加上。</p>
+<div class="sides"><section id="oldSide" class="side">
+<div class="row"><h2>旧版</h2><button id="oldReset" class="subtle" disabled>清空旧版</button></div>
+<p id="oldNames">拖入压缩包或世界清单</p>
+<nav><button id="oldPick">＋ 添加文件</button><button id="oldFolder">添加文件夹</button></nav>
+<input hidden type="file" multiple id="oldFiles" accept=".zip,.mcaddon,.mcpack,.json"><input type="file" multiple hidden webkitdirectory id="oldDirs">
+</section><section id="newSide" class="side">
+<div class="row"><h2>新版</h2><button id="newReset" class="subtle" disabled>清空新版</button></div>
+<p id="newNames">拖入压缩包或世界清单</p>
+<nav><button id="newPick">＋ 添加文件</button><button id="newFolder">添加文件夹</button></nav>
+<input hidden type="file" multiple id="newFiles" accept=".zip,.mcaddon,.mcpack,.json"><input type="file" multiple hidden webkitdirectory id="newDirs">
+</section></div>
+<nav><button id="compare" class="primary" disabled>开始对比</button><button id="swap" disabled>交换两侧</button><button id="compareDemo">试用示例</button></nav>
+</section>
+<section class="hero" id="drop"><div><h1>一起检查你的模组</h1><p>拖入 .mcaddon、.mcpack 或 .zip 文件。<br>也可选文件夹，或添加世界包清单核对版本。</p>
+<nav><button class="primary" id="pick">＋ 添加模组</button><button id="folder">添加文件夹</button><button id="world" title="选择 world_behavior_packs.json 或 world_resource_packs.json">添加世界清单</button><button id="demo">试用示例</button></nav></div>
+<svg id="art" viewBox="0 0 220 155" aria-hidden="true"><ellipse cx="106" cy="129" rx="95" ry="14" fill="#eff4ea"/>
+<g stroke="#214c40" stroke-width="3" stroke-linejoin="round"><path d="M25 54 95 18 165 54 95 91Z" fill="#b7df89"/><path d="M25 54 95 91V142L25 105Z" fill="#7bbb84"/><path d="M95 91 165 54V105L95 142Z" fill="#49977a"/>
+<path d="M60 36 130 73V94M130 36 60 73V94" fill="none"/><circle cx="146" cy="61" r="35" fill="#f4fff7" fill-opacity=".93" stroke-width="7"/><path d="m172 87 32 33" stroke-width="13" stroke-linecap="round"/><path d="m131 60 11 11 19-21" fill="none" stroke="#27845d" stroke-width="6"/></g><path d="m48 10 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#e9ab47"/></svg></section>
+<input type="file" multiple hidden id="files" accept=".zip,.mcaddon,.mcpack,.json"><input type="file" multiple hidden webkitdirectory id="dirs">
+<input type="file" multiple hidden id="worldfiles" accept=".json">
+<div class="row info"><div id="status" role="status">仅在本机读取文件，不修改原包。</div><button id="clear" hidden>清空当前页</button></div>
+<details id="simulation" hidden><summary id="simTitle">卸载预演</summary>
+<p class="hint">按原始列表临时停用一个或多个包。随时可以恢复，文件和世界清单都不会被改动。</p>
+<div id="choices"></div><div class="row"><p class="hint" id="selected"></p><button id="restore" class="subtle" hidden>全部恢复</button></div></details>
+<section id="impact" hidden></section>
+<section id="results" hidden>
+<h2 id="reportHeading" hidden></h2>
+<details id="batchPanel" hidden>
+<summary id="batchTitle">材料成本与生产链</summary>
+<p class="hint">合并目标，共用库存和本次产出的余料。已有成品只抵扣原料。可单独锁定目标配方。</p>
+<div class="planForm" id="planForm">
+<datalist id="planTargets"></datalist>
+<div id="planRows" class="planBlock">
+<div class="planRow">
+<label>目标物品 ID<input type="text" id="planTarget" class="target" list="planTargets" placeholder="输入或选择 ID" autocomplete="off"></label>
+<label>新做数量<input id="planCount" class="count" type="number" value="1" min="1" max="1000000" inputmode="numeric"></label>
+<label class="pickRecipe">目标配方<select id="planRecipe" class="recipe"></select></label>
+<button class="remove" hidden>移除</button>
+</div>
+</div>
+<div class="goalActions planBlock"><button id="addGoal">＋ 添加目标</button><span id="goalCount"></span></div>
+<label>路线策略<select id="optimize"><option value="materials">优先省材料</option><option value="batches">优先少做几批</option><option value="default" selected>默认路线 · 按填写顺序</option></select></label>
+<label>材料预算（件）<input id="planBudget" type="number" min="1" placeholder="可不填，仅提示超支" inputmode="numeric"></label>
+<label>共用库存（可选）<textarea id="planStock" rows="2" placeholder="minecraft:bamboo=3，逗号分隔" autocomplete="off"></textarea></label>
+<nav><button class="primary" id="calculate">核算成本</button><button id="clearPlan">重置</button></nav>
+</div>
+<div id="planError" role="alert"></div><div id="planResult" aria-live="polite"></div>
+<details id="auditPanel" hidden><summary id="auditTitle"></summary><p class="hint" id="auditNote"></p><div id="auditList"></div>
+<button id="auditMore" hidden>更多线索</button></details>
+</details>
+<details id="pathPanel" hidden>
+<summary id="pathTitle"></summary>
+<p class="hint" id="pathNote"></p>
+<div class="pathControls">
+<label for="startMaterials">手动补充已有材料</label>
+<div class="row">
+<input id="startMaterials" autocomplete="off" placeholder="例 garden:seed，多个 ID 用逗号分隔">
+<button class="primary" id="applyPaths">重新分析</button><button id="resetPaths">恢复默认</button>
+</div>
+<label class="check"><input type="checkbox" id="useCommon" checked> 假设常用原版材料可以获得</label>
+<div id="startReport"></div><div id="pathValidation" role="status"></div>
+</div>
+<div id="skipReport"></div>
+<nav class="pathFilters">
+<select id="pathKind" aria-label="分析方式"><option value="item">按产出物品</option><option value="recipe">逐张配方</option></select>
+<select id="pathStatus" aria-label="可达性"><option value="">全部状态</option><option value="route">有材料路径</option><option value="conditional">依赖条件</option><option value="cycle">循环待解</option><option value="unknown">起点待查</option></select>
+<input type="search" id="pathQuery" placeholder="搜索物品或配方 ID" aria-label="查找产出">
+</nav>
+<p class="hint" id="pathCount"></p>
+<div id="pathList"></div><button id="morePaths" hidden>更多路径</button>
+</details>
+<details id="details"><summary id="summary"></summary><div id="coverage"></div><div id="worlds"></div><div id="packs"></div></details>
+<div class="stats" id="stats"></div>
+<div class="row filters"><h2>检查结果<span id="matched" aria-live="polite"></span></h2><nav>
+<input type="search" id="query" placeholder="搜索包名、ID 或路径" aria-label="搜索">
+<select id="topic" aria-label="检查类别"><option value="">全部类别</option><option value="packs">包与依赖</option><option value="recipes">配方</option><option value="assets">资源与引用</option><option value="files">文件解析</option></select>
+<select id="level" aria-label="级别"><option value="">所有级别</option><option value="error">错误</option><option value="warn">需核对</option><option value="note">提示</option></select>
+<button id="export" title="导出未筛选的报告，预演和升级包含前后两份检查与差异">导出 JSON</button></nav></div>
+<div id="list"></div><button id="more" hidden>查看更多</button>
+</section>
+<footer>静态检查无法确认游戏内表现。请先备份世界，再调整包顺序或移除模组。导出报告含包名、路径和已核算的库存信息，分享前请核对。</footer>
+</main>
+<script type="text/plain" id="engine">'use strict'
+const table=Object.create(null)
+const require=id=>table[id]
+;(function(module){
+'use strict'
+// No extraction, no pack code execution. Browser and Node share the same limits.
+const decoder = new TextDecoder('utf-8',{fatal:true})
+const jsonDecoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}) // Report BOMs in the syntax scanner.
+const MiB=1048576,maxFiles=50000
+const archiveRE=/\.(zip|mcpack|mcaddon)$/i
+const crcTable=Array.from({length:256},(_,n)=>{
+  for(let i=0;i<8;i++) n=(n>>>1)^((n&1)?0xedb88320:0)
+  return n
+})
+function checksum(bytes){
+  let n=-1
+  for(const b of bytes)n=(n>>>8)^crcTable[(n^b)&255]
+  return (n^-1)>>>0
+}
+function check(ok,msg='压缩包目录损坏或格式不支持'){
+  if(!ok)throw Error(msg)
+}
+function safePath(s){
+  const path=s.replaceAll('\\','/')
+  check(path.length<=512&&!/[:\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(path)&&
+    !path.split('/').some(x=>!x||x==='.'||x==='..'),'文件路径异常')
+  return path
+}
+function directory(a){
+  const v=new DataView(a.buffer,a.byteOffset,a.byteLength)
+  const u=i=>v.getUint32(i,true),s=i=>v.getUint16(i,true)
+  let end=a.length-22
+  while(end>=Math.max(0,a.length-65557)&&(u(end)!==0x06054b50||end+22+s(end+20)!==a.length))end--
+  check(end>=Math.max(0,a.length-65557))
+  check(!s(end+4)&&!s(end+6)&&s(end+8)===s(end+10)&&s(end+10)<65535,'不支持分卷或 ZIP64')
+  let at=u(end+16)
+  check(at+u(end+12)===end)
+  const files=[],seen=new Set()
+  for(let i=0;i<s(end+10);i++){
+    check(u(at)===0x02014b50)
+    const off=u(at+42),method=s(at+10),size=u(at+24),len=u(at+20),crc=u(at+16)
+    check(!(s(at+8)&1)&&[0,8].includes(method),'暂不支持加密包或特殊压缩方式')
+    const name=decoder.decode(a.subarray(at+46,at+46+s(at+28)))
+    at+=46+s(at+28)+s(at+30)+s(at+32)
+    check(at<=end&&u(off)===0x04034b50&&s(off+8)===method)
+    if(name.endsWith('/'))continue
+    const path=safePath(name)
+    check(!seen.has(path),'包内有完全同名的文件')
+    seen.add(path)
+    const start=off+30+s(off+26)+s(off+28)
+    check(start+len<=u(end+16)&&decoder.decode(a.subarray(off+30,off+30+s(off+26)))===name)
+    files.push({path,size,async read(){
+      const raw=a.subarray(start,start+len)
+      let result=raw
+      if(method===8){
+        const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
+        result=new Uint8Array(size)
+        let pos=0
+        const reader=stream.getReader()
+        try{
+          for(;;){
+            const {value,done}=await reader.read()
+            if(done)break
+            check(pos+value.length<=size,'展开长度异常')
+            result.set(value,pos);pos+=value.length
+          }
+          check(pos===size)
+        }finally{await reader.cancel().catch(()=>{})}
+      }
+      check(result.length===size&&checksum(result)===crc,'文件校验失败')
+      return result
+    }})
+  }
+  check(at===end)
+  return files
+}
+async function collect(inputs,{compareImages=false}={}){
+  const docs=[],warnings=[],pictures=new Map()
+  let count=0,archived=0,budget=192*MiB
+  async function visit(files,source,depth){
+    for(const file of files){
+      check(++count<=maxFiles,'输入超过 '+maxFiles+' 个文件，请按模组和依赖分批检查')
+      if(depth)check(++archived<=30000,'压缩包内文件合计超过 30000 个，请分批检查')
+      const path=safePath(file.path)
+      if(path.startsWith('__MACOSX/'))continue
+      const zip=archiveRE.test(path)
+      function failed(message){
+        warnings.push(source+path+' '+message)
+        // Keep the boundary even if this nested manifest cannot be read.
+        if((compareImages&&textFile)||/(^|\/)(manifest\.json|loot_tables\/.+\.json)$/i.test(path))docs.push({source,path,unreadable:true})
+      }
+      const textFile=/\.jsonc?$/i.test(path)||/(^|\/)(?:texts\/[^/]+\.lang|materials\/.+\.material)$/i.test(path)
+      if(!zip&&!textFile){
+        const doc={source,path,size:file.size}
+        docs.push(doc)
+        // Paths can be prefixed by different pack roots. Group only potential collisions.
+        const picture=path.match(/(?:^|\/)(textures\/.+\.(?:png|tga|jpe?g))$/i)?.[1]
+        if(picture&&file.size>0){
+          if(!pictures.has(picture))pictures.set(picture,[])
+          pictures.get(picture).push({doc,file})
+        }
+        continue
+      }
+      if(zip&&depth>=3){warnings.push(source+path+' 嵌套过深');continue}
+      const cap=zip?96:/(^|\/)animations\/.+\.jsonc?$/i.test(path)?16:4
+      if(file.size>cap*MiB){failed('文件超过 '+cap+' MiB 上限');continue}
+      budget-=file.size
+      check(budget>=0,'读取内容超过 192 MiB，请分批检查')
+      let bytes
+      try{
+        bytes=await file.read()
+        check(bytes.length===file.size)
+        if(!zip)docs.push({source,path,text:(/\.lang$/i.test(path)?decoder:jsonDecoder).decode(bytes)})
+      }catch(e){failed('读取失败，请检查 UTF-8 编码和压缩包完整性');continue}
+      if(zip){
+        let inner
+        try{inner=directory(bytes)}catch(e){warnings.push(source+path+' 无法读取 ZIP，请检查编码、加密或损坏情况');continue}
+        if(!inner.length)warnings.push(source+path+' 空压缩包')
+        await visit(inner,source+path+' › ',depth+1)
+      }
+    }
+  }
+  for(let i=0;i<inputs.length;i++)await visit(inputs[i],(i+1)+' · ',0)
+  // Upgrades may compare a single texture with another archive. Don't decode bitmap pixels.
+  let comparisonBudget=Math.min(budget,48*MiB)
+  for(const group of pictures.values()){
+    if((!compareImages&&group.length<2)||!globalThis.crypto?.subtle)continue
+    if(group.some(x=>x.doc.size>16*MiB)||group.reduce((s,x)=>s+x.doc.size,0)>comparisonBudget)continue
+    if(!compareImages&&group.some(x=>x.doc.size!==group[0].doc.size))continue
+    for(const {doc,file} of group){
+      comparisonBudget-=doc.size
+      try{
+        const bytes=await file.read()
+        check(bytes.length===doc.size)
+        const hash=await globalThis.crypto.subtle.digest('SHA-256',bytes)
+        doc.digest=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+      }catch{warnings.push(doc.source+doc.path+' 贴图读取失败，无法比较内容')}
+    }
+  }
+  return {docs,warnings}
+}
+if(typeof module!=='undefined')module.exports={collect,archiveRE,maxFiles}
+
+table['./read']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+
+// Scan before JSON.parse collapses duplicate names. Positions refer to the original text.
+// Only comments and trailing commas are stripped. JSON.parse still checks the grammar.
+function parseDocument(text){
+  const stack=[],duplicates=[],parts=[]
+  let comma=-1,commaPart=-1,i=0,line=1,begin=0,start=0,relaxed=false,last=''
+  function advance(){
+    const c=text[i++]
+    if(c==='\n'||(c==='\r'&&text[i]!=='\n')){line++;begin=i}
+  }
+  function omit(from){
+    if(last===','&&start<=comma){
+      parts.push(text.slice(start,comma),',')
+      commaPart=parts.length-1
+      start=comma+1
+    }
+    parts.push(text.slice(start,from),' ')
+    start=i
+    relaxed=true
+  }
+  if(text[0]==='\uFEFF'){i++;omit(0)}
+  while(i<text.length){
+    const c=text[i]
+    if(' \r\n\t'.includes(c)){advance();continue}
+    const from=i
+    if(c==='/'&&text[i+1]==='/'){
+      while(i<text.length&&text[i]!=='\n'&&text[i]!=='\r')advance()
+      omit(from);continue
+    }
+    if(c==='/'&&text[i+1]==='*'){
+      i+=2
+      while(i<text.length&&!(text[i]==='*'&&text[i+1]==='/'))advance()
+      if(i>=text.length)throw SyntaxError()
+      i+=2;omit(from);continue
+    }
+    if(c==='"'){
+      const pos=line+':'+(i-begin+1)
+      i++
+      while(i<text.length&&text[i]!=='"'){
+        if(text[i]==='\\')i++
+        i++
+      }
+      if(i>=text.length)throw SyntaxError()
+      i++
+      const keys=stack.at(-1)
+      if(keys&&(last==='{'||last===',')){
+        const name=JSON.parse(text.slice(from,i))
+        if(keys.has(name))duplicates.push({name,first:keys.get(name),second:pos})
+        else keys.set(name,pos)
+      }
+    }else{
+      i++
+      if(c==='{'||c==='['){
+        if(stack.length>=128)throw RangeError()
+        stack.push(c==='{'?new Map():null)
+      }else if(c==='}'||c===']'){
+        stack.pop()
+        if(last===','){
+          if(start<=comma){
+            parts.push(text.slice(start,comma),' ')
+            start=comma+1
+          }else parts[commaPart]=' '
+          relaxed=true
+        }
+      }else if(c===','){
+        if(!last||'{[,:'.includes(last))throw SyntaxError()
+        // Keep an offset only. Split the string only when removing comments or a trailing comma.
+        comma=from
+      }
+    }
+    last=c
+  }
+  const value=JSON.parse(relaxed?parts.join('')+text.slice(start):text)
+  if(!value||typeof value!=='object')throw SyntaxError()
+  return {value,relaxed,duplicates}
+}
+module.exports={parseDocument}
+
+table['./syntax']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+const isUuid=s=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s)
+const idOf=s=>typeof s==='string'?s.trim().toLowerCase():''
+function versionOf(v){
+  if(Array.isArray(v)&&v.length===3&&v.every(n=>Number.isSafeInteger(n)&&n>=0))return v.join('.')
+  if(typeof v==='string'&&/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(v))return v
+  return ''
+}
+function packIndex(add,define){
+  const headers=new Map(),modules=new Map(),pending=[]
+  // Resolve against the nearest owning manifest, never against the whole selection.
+  const scripts=new Map(),entries=[]
+  function scriptFile(pack,path,loc,size){
+    if(!scripts.has(pack))scripts.set(pack,{exact:new Map(),folded:new Map()})
+    const index=scripts.get(pack)
+    index.exact.set(path,{loc,size})
+    index.folded.set(path.toLowerCase(),loc)
+  }
+  function checkEntries(){
+    for(const {pack,label,entry} of entries){
+      const path=typeof entry==='string'?entry.replace(/\\/g,'/').replace(/^(?:\.\/)+/,''):''
+      if(!path||/[:\x00-\x1f]/.test(path)||path.split('/').some(s=>!s||s==='..'||s==='.')){
+        add('error','SCRIPT_ENTRY','脚本入口缺失或路径无效',[label],
+          '在脚本模块的 entry 中填写包内相对路径，例如 scripts/main.js。')
+        continue
+      }
+      const index=scripts.get(pack)
+      const exact=index?.exact.get(path)
+      if(exact){
+        if(exact.size===0)add('warn','SCRIPT_EMPTY','脚本入口为零字节 · '+path,[label,exact.loc],
+          '确认构建已写入预期的脚本，或核对是否有意保留空入口。')
+        continue
+      }
+      const other=index?.folded.get(path.toLowerCase())
+      if(other)add('warn','SCRIPT_CASE','脚本入口大小写不一致 · '+path,[label,other],
+        '把 entry 的大小写改成与包内脚本文件完全一致。')
+      else add('error','SCRIPT_ENTRY','包内未找到脚本入口 · '+path,[label],
+        '核对 entry 的相对路径和打包结果，其他包中的同名脚本无法补齐这个入口。')
+    }
+    return entries.length
+  }
+  function register(m,source,root,where){
+    const h=m.header,uuid=idOf(h?.uuid)
+    if(!uuid||!Array.isArray(m.modules)||!m.modules.length){
+      add('error','MANIFEST','清单缺少包 UUID 或模块',[where],'核对 header.uuid 和 modules。')
+      return
+    }
+    const version=versionOf(h.version),types=m.modules.map(x=>x?.type).filter(s=>typeof s==='string')
+    const pack={name:typeof h.name==='string'?h.name:'未命名',source,root,uuid,version,types,dependencies:[]}
+    if(!version)add('warn','VERSION','包版本缺失或格式需要核对',[where],'检查 header.version，例如 [1, 0, 0]。')
+    if(m.format_version!=null&&!isUuid(uuid))
+      add('error','MANIFEST','包头 UUID 格式不正确',[where],'核对 header.uuid 的五段十六进制字符。')
+    if(!types.some(t=>['data','resources','script'].includes(t)))
+      add('note','TYPE','暂不分析此模块类型',[where],'请选择行为包或资源包。')
+    define('包 UUID',uuid,version,where)
+    if(!headers.has(uuid))headers.set(uuid,[])
+    headers.get(uuid).push({version,where,name:pack.name})
+    m.modules.forEach((mod,i)=>{
+      const id=idOf(mod?.uuid),label=where+' · modules['+i+']'
+      if(mod?.type==='script')entries.push({pack,label:label+'.entry',entry:mod.entry})
+      // Legacy partial inventories may omit both the manifest format and module identity.
+      if(m.format_version!=null&&!isUuid(id)){
+        add('error','MODULE_UUID','模块 UUID 缺失或格式不正确',[label],'请为模块提供独立、有效的 UUID。')
+      }
+      if(!id)return
+      if(!modules.has(id))modules.set(id,new Map())
+      // Loading a second copy of a pack already reports a duplicate header.
+      modules.get(id).set(uuid+'|'+i,label)
+    })
+    if(m.dependencies!=null&&!Array.isArray(m.dependencies))
+      add('error','MANIFEST','dependencies 应为数组',[where],'为每个依赖提供独立的对象。')
+    if(Array.isArray(m.dependencies))m.dependencies.forEach((d,i)=>{
+      const label=where+' · dependencies['+i+']'
+      const id=idOf(d?.uuid),name=typeof d?.module_name==='string'?d.module_name.trim():''
+      if((!name&&!id)||(name&&id)){
+        add('error','MANIFEST','无法区分包依赖与脚本模块',[label],'每项请仅填写 uuid 或 module_name 其中一个。')
+        return
+      }
+      if(id&&m.format_version!=null&&!isUuid(id)){
+        add('error','MANIFEST','依赖 UUID 格式不正确',[label],'填入目标包的 header.uuid 后再检查版本。')
+        return
+      }
+      const want=versionOf(d.version)
+      if(!want&&(m.format_version!=null||d.version!=null))
+        add('warn','VERSION','无法核对依赖版本',[label],'请确认 version 为三段版本号。')
+      if(name){
+        pack.dependencies.push({module_name:name,version:want,status:'native'})
+        return
+      }
+      const dep={uuid:id,version:want,status:'unknown'}
+      pack.dependencies.push(dep)
+      pending.push({owner:uuid,dep,label})
+    })
+    return pack
+  }
+  function resolve(){
+    for(const [id,owners] of modules){
+      const locs=[...owners.values()]
+      for(const h of headers.get(id)||[])locs.push(h.where+' · header')
+      if(locs.length>1)add('error','MODULE_UUID','模块 UUID 被重复使用 · '+id,locs,
+        '先排除重复导入。作者请检查模块之间是否共用 UUID，或与包头 UUID 相同。')
+    }
+    for(const {owner,dep,label} of pending){
+      const {uuid,version}=dep
+      const matches=headers.get(uuid)||[]
+      if(owner===uuid){
+        dep.status='self'
+        add('error','SELF_DEP','包依赖指向自己',[label],'检查是否误填了当前包的 UUID。')
+      }else if(!matches.length){
+        dep.status='missing'
+        add('warn','REF','未找到依赖包 · '+uuid+(version?' · '+version:''),[label],
+          '添加对应的依赖包再检查。若已选入，请核对目标包的 header.uuid。')
+      }else if(matches.length>1){
+        dep.status='ambiguous'
+      }else{
+        const actual=matches[0]
+        dep.actual=actual.version
+        dep.name=actual.name
+        if(!version||!actual.version)continue
+        dep.status=actual.version===version?'matched':'mismatch'
+        if(dep.status==='mismatch')
+          add('warn','DEP_VERSION',actual.name+' · 声明 '+version+'，实际 '+actual.version,
+            [label+' · '+uuid,actual.where+' · header.version'],
+            '确认这两个版本是否配套。先核对发布说明，再决定是否替换依赖包。')
+      }
+    }
+  }
+  return {register,resolve,scriptFile,checkEntries}
+}
+module.exports={packIndex,idOf,isUuid,versionOf}
+
+table['./packs']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+const {idOf,isUuid,versionOf}=require('./packs')
+
+function worldKind(path){
+  return /(?:^|\/)world_(behavior|resource)_packs\.json$/i.exec(path)?.[1].toLowerCase()
+}
+
+// Compare each optional list independently with the selected files. No world data is read.
+function worldIndex(packs,add,emptyPreview=false){
+  const byID=new Map(),lists=[]
+  for(const pack of packs){
+    if(!byID.has(pack.uuid))byID.set(pack.uuid,[])
+    byID.get(pack.uuid).push(pack)
+  }
+  function register(kind,source,rows,ambiguous){
+    const entries=[],seen=new Map()
+    const list={source,kind,entries}
+    lists.push(list)
+    if(ambiguous){list.invalid=true;return} // JSON_KEY already reports both coordinates.
+    if(!Array.isArray(rows)){
+      list.invalid=true
+      add('error','WORLD_FORMAT','世界包清单应为数组',[source],'请核对文件结构，每个条目应含 pack_id 和 version。')
+      return
+    }
+    for(const [i,row] of rows.entries()){
+      const uuid=idOf(row?.pack_id)
+      const version=Array.isArray(row?.version)?versionOf(row.version):''
+      const at=source+' · ['+i+']'
+      const entry={uuid,version,status:'invalid'}
+      entries.push(entry)
+      if(!isUuid(uuid)||!version){
+        add('error','WORLD_FORMAT','世界清单条目格式不完整',[at],
+          '核对 pack_id 的包头 UUID 和 version 的三段非负整数数组。')
+        continue
+      }
+      if(seen.has(uuid))add('warn','WORLD_DUP','世界清单重复列出同一包 · '+uuid,
+        [seen.get(uuid),at],'确认是否保留了同一包的多个条目。')
+      else seen.set(uuid,at)
+      if(!packs.length&&!emptyPreview){entry.status='unknown';continue}
+      const matches=byID.get(uuid)||[]
+      const expected=kind==='behavior'?'行为包':'资源包'
+      if(!matches.length){
+        entry.status='missing'
+        add('warn','WORLD_MISSING','所选文件中未见世界清单引用的'+expected+' · '+uuid,[at],
+          '一起添加对应的包再检查。本次未选入并不代表世界中没有安装。')
+        continue
+      }
+      if(matches.length>1){
+        entry.status='ambiguous' // The duplicate-header error already includes all paths.
+        continue
+      }
+      const pack=matches[0]
+      entry.name=pack.name
+      entry.actual=pack.version
+      const where=[at+' · '+uuid,pack.source+pack.root+'manifest.json']
+      const compatible=kind==='resource'?pack.types.includes('resources'):
+        pack.types.some(t=>t==='data'||t==='script')
+      if(!compatible){
+        entry.status='wrongType'
+        add('warn','WORLD_TYPE',pack.name+' · 清单期望'+expected+'，所选包类型不符',where,
+          '核对世界清单种类、pack_id 和目标包 modules 下的 type。')
+      }else if(!pack.version)entry.status='unknown'
+      else if(version!==pack.version){
+        entry.status='mismatch'
+        add('warn','WORLD_VERSION',pack.name+' · 世界清单 '+version+'，所选包 '+pack.version,
+          where,'请核对是否选中了同一版本的世界清单和模组。此结果不能确认实际加载版本。')
+      }else entry.status='matched'
+    }
+  }
+  return {register,lists}
+}
+module.exports={worldKind,worldIndex}
+
+table['./worlds']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+
+const names={shaped:'有序合成',shapeless:'无序合成',furnace:'熔炉加工'}
+const nonempty=x=>typeof x==='string'&&x.trim().length>0
+const entries=x=>Array.isArray(x)?x:[x]
+const plain=x=>typeof x==='string'?{item:x}:x
+
+// Array order may be meaningful (especially for multiple results). Object order is not.
+function canonical(x){
+  return JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+    ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
+}
+function since(version,minor,patch=0){
+  const [a,b,c=0]=String(version).split('.').map(Number)
+  return a>1||(a===1&&(b>minor||(b===minor&&c>=patch)))
+}
+function need(value,why){if(!value)throw new TypeError(why)}
+function part(raw,legacy,output=false){
+  const input=plain(raw)
+  need(input&&typeof input==='object'&&!Array.isArray(input),'材料或产出格式无效')
+  const {item,tag,count=1,data=0,...rest}=input
+  need((nonempty(item)&&tag===undefined)||(!output&&nonempty(tag)&&item===undefined),'请提供明确的物品 ID 或材料标签')
+  need(Number.isSafeInteger(count)&&count>0,'物品数量需要是正整数')
+  return {token:canonical([item?'item':'tag',item||tag,legacy?data:0,rest]),count}
+}
+
+function unordered(list,legacy){
+  need(Array.isArray(list)&&list.length,'缺少 ingredients 材料')
+  const totals=new Map()
+  for(const raw of list){
+    const {token,count}=part(raw,legacy)
+    const n=(totals.get(token)||0)+count
+    need(Number.isSafeInteger(n),'材料总数超出可比较范围')
+    totals.set(token,n)
+  }
+  return [Array.from(totals.keys()).sort().map(t=>[t,totals.get(t)])]
+}
+
+function shaped(r,legacy,version){
+  const {pattern,key}=r
+  need(Array.isArray(pattern)&&pattern.length&&pattern.length<=3&&pattern.every(
+    s=>typeof s==='string'&&s.length>0&&s.length<=3),
+    'pattern 需要 1–3 行，每行 1–3 格')
+  const grid=pattern.map(row=>Array.from(row,c=>{
+    if(c===' ')return null
+    need(key&&Object.hasOwn(key,c),'布局中的符号 '+c+' 在 key 中没有材料')
+    return part(key[c],legacy)
+  }))
+  // Count only after validating the keys. Never guess padding on a short row.
+  if(pattern.some(s=>s.length!==pattern[0].length))return null
+  while(grid.length&&!grid[0].some(Boolean))grid.shift()
+  while(grid.length&&!grid.at(-1).some(Boolean))grid.pop()
+  need(grid.length,'布局没有材料')
+  while(grid.every(row=>!row[0]))for(const row of grid)row.shift()
+  while(grid.every(row=>!row.at(-1)))for(const row of grid)row.pop()
+  const forms=[grid]
+  if(r.assume_symmetry===true&&since(version,20,80))forms.push(grid.map(row=>row.slice().reverse()))
+  return forms
+}
+
+function inputLabel(type,form){
+  function material({token,count}){
+    const [kind,id,data]=JSON.parse(token)
+    return (kind==='tag'?'#':'')+id+(Number.isInteger(data)&&data!==0?':'+data:'')+(count>1?' × '+count:'')
+  }
+  if(type==='shaped')return '共同摆法（逐行） '+form.map(row=>row.map(cell=>cell?material(cell):'空').join(' | ')).join(' / ')
+  if(type==='furnace')return '共同原料 '+material(form)
+  const result=form.slice(0,12).map(([token,count])=>material({token,count})).join(' + ')
+  return '共同材料 '+result+(form.length>12?' …':'')
+}
+
+function recipeIndex(add,ref){
+  const byInput=new Map()
+  let id=0
+  function register(key,r,loc,version){
+    const type=key.slice('minecraft:recipe_'.length)
+    const ing=Array.isArray(r.ingredients)?r.ingredients:[]
+    const out=entries(r.result??r.output)
+    const symbols=type==='shaped'&&Array.isArray(r.pattern)?new Set(r.pattern.filter(s=>typeof s==='string').join('')):null
+    const keys=r.key&&typeof r.key==='object'?Object.entries(r.key)
+      .filter(([k])=>!symbols||(k!==' '&&symbols.has(k))).map(([,v])=>v):[]
+    for(const v of [...ing,...keys,r.input,...out,...entries(r.unlock)]){
+      const item=plain(v)?.item
+      if(typeof item==='string')ref(item.replace(/^([^:]+:[^:]+):-?\d+$/,'$1'),loc)
+    }
+    if(!Object.hasOwn(names,type))return
+    let forms,result,stations,legacy
+    try{
+      need(version==null||typeof version==='string'||typeof version==='number','format_version 应为版本号')
+      need(r.description?.identifier==null||nonempty(r.description.identifier),'配方 ID 应为非空字符串')
+      need(r.priority==null||Number.isSafeInteger(r.priority),'priority 应为整数')
+      legacy=type==='furnace'||!since(version,20)
+      stations=r.tags===undefined?['工作台未声明']:r.tags
+      need(Array.isArray(stations)&&stations.length&&stations.every(nonempty),'工作台 tags 无效')
+      need(stations.length<=128,'工作台过多，未参与比较')
+      forms=type==='shaped'?shaped(r,legacy,version):type==='shapeless'?
+        unordered(r.ingredients,legacy):[part(r.input,legacy)]
+      need(out.length&&(type==='furnace'?r.output:r.result),'缺少产出')
+      result=canonical(out.map(v=>part(v,legacy,true)))
+      if(!forms){
+        add('note','RECIPE_LAYOUT','有序配方行宽不同，未推断摆法',[loc],
+          '各行长度为 '+r.pattern.map(s=>s.length).join('、')+'。请在游戏内核实空格位置。本张未参与碰撞、路径和材料计算。')
+        return
+      }
+    }catch(e){
+      add('warn','RECIPE_FORMAT',names[type]+'未参与碰撞比较 · '+e.message,[loc],
+        '按当前配方类型检查材料、布局与产出。')
+      return
+    }
+    const to=out.map(v=>{
+      const {item,count=1}=plain(v)
+      return item+(count===1?'':' × '+count)
+    }).join(' + ')
+    const title=r.description?.identifier??'未命名配方'
+    const where=loc+' · '+title+' → '+to+(r.priority!=null?' · 优先级 '+r.priority:'')
+    const record={id:id++,result,where}
+    for(const form of new Set(forms.map(canonical))){
+      const key=type+'|'+form
+      if(!byInput.has(key))byInput.set(key,new Map())
+      const buckets=byInput.get(key)
+      for(const station of new Set(stations)){
+        if(!buckets.has(station))buckets.set(station,[])
+        buckets.get(station).push(record)
+      }
+    }
+    const slots=type==='shaped'?Array.from(r.pattern.join('')).filter(s=>s!==' ').map(s=>r.key[s]):null
+    return {inputs:type==='shaped'?keys:type==='furnace'?[r.input]:ing,out,legacy,slots}
+  }
+  function report(){
+    // The same group can overlap at several stations or in both mirror orientations.
+    const groups=new Map()
+    for(const [key,buckets] of byInput){
+      for(const [station,rows] of buckets){
+        if(rows.length<2||rows.every(r=>r.result===rows[0].result))continue
+        const ids=rows.map(r=>r.id).join(',')
+        if(!groups.has(ids)){
+          const i=key.indexOf('|'),type=key.slice(0,i)
+          groups.set(ids,{rows,stations:new Set(),type,input:inputLabel(type,JSON.parse(key.slice(i+1)))})
+        }
+        groups.get(ids).stations.add(station)
+      }
+    }
+    for(const {rows,stations,type,input} of groups.values()){
+      add('warn','RECIPE',names[type]+' · '+[...stations].join('、')+' 存在相同输入、不同产出',
+        rows.map(r=>r.where),input+'。'+(type==='furnace'?'检查加工设备标签、输入物品和预期产出。可换用不同原料或设备。':
+        '核对工作台和优先级。若需要同时保留两份配方，可更换材料或调整摆法。实际生效结果需在游戏内确认。'))
+    }
+  }
+  return {register,report}
+}
+module.exports={recipeIndex,canonical,since}
+
+table['./recipes']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+const {canonical}=require('./recipes')
+
+// Compare required arguments, not translation order or wording.
+// Skip ambiguous mixed styles and unfamiliar format strings.
+function slots(value){
+  const ids=new Set()
+  let next=0,indexed=false
+  for(const m of value.split(/\t|##/,1)[0].matchAll(/%%([1-9]\d*)|%([1-9]\d*)\$s|%s|%/g)){
+    if(m[0]==='%')return null
+    if(m[0]==='%s')ids.add(String(++next))
+    else{indexed=true;ids.add(m[1]||m[2])}
+  }
+  if(next&&indexed)return null
+  return [...ids].sort().join(', ')
+}
+const objectMap=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}
+function animationKind(id){
+  if(typeof id!=='string'||!/^[a-z0-9_.:-]+$/i.test(id))return
+  if(id.startsWith('controller.animation.'))return '动画控制器'
+  if(id.startsWith('animation.'))return '动画'
+}
+function clientAnimations(client,loc,refs,add,uses){
+  if(!client)return
+  const aliases=new Set(),missing=new Set()
+  function aliasMap(mapping,field){
+    for(const [alias,id] of Object.entries(objectMap(mapping))){
+      aliases.add(alias)
+      const type=animationKind(id)
+      if(type)refs.push([type,id,loc+' · '+field+'.'+alias])
+      if(type==='动画控制器')uses.push({id,aliases,loc:loc+' · '+field+'.'+alias})
+    }
+  }
+  aliasMap(client.animations,'animations')
+  if(Array.isArray(client.animation_controllers))client.animation_controllers.forEach(
+    (mapping,i)=>aliasMap(mapping,'animation_controllers['+i+']'))
+  const steps=client.scripts?.animate
+  if(!Array.isArray(steps))return
+  steps.forEach((step,i)=>{
+    // The keys are aliases. Conditional values can be arbitrary Molang.
+    for(const name of typeof step==='string'?[step]:Object.keys(objectMap(step))){
+      if(aliases.has(name)||missing.has(name)||!/^[\w.:-]+$/.test(name))continue
+      missing.add(name)
+      const at=loc+' · scripts.animate['+i+']'
+      const kind=animationKind(name)
+      if(kind)refs.push([kind,name,at])
+      else add('warn','ANIMATION_ALIAS','当前外观未声明动画别名 · '+name,[at],
+        '在同一外观的 description.animations 里核对别名和完整动画或控制器 ID。')
+    }
+  })
+}
+
+// State names refer to the client that uses the controller. Do not merge alias maps.
+function controllerAliases(controllers,uses,add){
+  let remaining=100000
+  for(const use of uses){
+    const list=controllers.get(use.id)
+    if(!list||list.length!==1)continue
+    const controller=list[0]
+    for(const [alias,where] of controller.names){
+      if(--remaining<0){
+        add('note','ANIMATION_LIMIT','控制器引用过多，部分状态未检查',[use.loc],'请分批检查包含大量共享动画控制器的资源包。')
+        return
+      }
+      if(!use.aliases.has(alias))add('warn','ANIMATION_ALIAS','控制器在当前实体缺少动画别名 · '+alias,
+        [use.loc,where],'核对当前客户端实体的 animations 映射。其他实体的同名别名不会在这里生效。')
+    }
+  }
+}
+function stateAliases(value,loc){
+  const names=new Map()
+  for(const [state,body] of Object.entries(objectMap(value.states))){
+    if(!Array.isArray(body?.animations))continue
+    body.animations.forEach((step,i)=>{
+      for(const alias of typeof step==='string'?[step]:Object.keys(objectMap(step))){
+        if(!/^[\w.:-]+$/.test(alias)||animationKind(alias)||names.has(alias))continue
+        names.set(alias,loc+' · states.'+state+'.animations['+i+']')
+      }
+    })
+  }
+  return names
+}
+
+function groupChecks(entity,loc,add){
+  if(!entity?.events)return
+  const known=entity.component_groups||{}
+  for(const [event,body] of Object.entries(entity.events)){
+    const missing=new Set(),todo=[body]
+    while(todo.length){
+      const step=todo.pop()
+      if(!step||typeof step!=='object')continue
+      for(const op of ['add','remove']){
+        const ids=step[op]?.component_groups
+        if(Array.isArray(ids))for(const id of ids){
+          if(typeof id==='string'&&!Object.hasOwn(known,id))missing.add(id)
+        }
+      }
+      for(const key of ['sequence','randomize']){
+        if(Array.isArray(step[key]))for(const child of step[key])todo.push(child)
+      }
+    }
+    for(const id of missing)add('warn','GROUP','事件 '+event+' 引用了未定义的组件组 · '+id,
+      [loc+' · events.'+event],'核对当前实体的 component_groups 和事件中的 add、remove。')
+  }
+}
+// Exact identifiers confirmed in Mojang's sample packs. See docs/vanilla.md.
+// Only consult these after looking for an explicit definition or texture override.
+function vanillaIndex(coverage){
+  const known=new Map([
+    ['方块',new Set(['flowing_water'])],
+    ['地形贴图键',new Set(['fire_0','still_water_grey'])],
+    ['模型',new Set(['geometry.item_sprite'])],
+    ['动画',new Set(['animation.actor.billboard'])],
+    ['渲染控制器',new Set(['controller.render.default','controller.render.item_sprite',
+      'controller.render.armor','controller.render.item_default'])],
+    ['贴图',new Set(['textures/misc/enchanted_item_glint','textures/models/armor/diamond_1',
+      'textures/ui/store_play_button_mask',...Array.from({length:10},(_,n)=>'textures/environment/destroy_stage_'+n)])]
+  ])
+  const rows=new Map()
+  return (type,id,loc)=>{
+    if(!known.get(type)?.has(id))return false
+    const key=type+'|'+id
+    if(!rows.has(key)){
+      const row={type,id,count:0,example:loc}
+      rows.set(key,row)
+      coverage.vanilla.push(row)
+    }
+    rows.get(key).count++
+    return true
+  }
+}
+function resourceIndex({add,define,ref,refs,coverage,vanilla,recordUse}){
+  const pictures=new Map(),folded=new Map(),textures=[],uses=new Map()
+  const layouts=new Map(),languages=new Map()
+  const controllers=new Map(),controllerUses=[]
+  function push(map,key,value){
+    if(!map.has(key))map.set(key,[])
+    map.get(key).push(value)
+  }
+  // In .material keys the colon denotes inheritance, not a namespace.
+  function materials(j,loc,ambiguous){
+    for(const [key,body] of Object.entries(objectMap(j.materials))){
+      if(key==='version'||!body||typeof body!=='object'||Array.isArray(body))continue
+      const [name,parent='']=key.split(':',2)
+      define('材质',name,ambiguous?undefined:{parent,body},loc+' · '+key)
+    }
+  }
+  function image(f,d,loc){
+    coverage.images++
+    if(d.digest)coverage.compared++
+    push(pictures,f,{loc,size:d.size,digest:d.digest})
+    folded.set(f.toLowerCase(),f)
+  }
+  function language(p,d,loc){
+    coverage.languages++
+    const keys=new Map()
+    let line=0
+    for(const raw of d.text.split(/\r\n?|\n/)){
+      line++
+      const s=raw.trim(),eq=s.indexOf('=')
+      if(s.startsWith('#')||eq<1)continue
+      const k=s.slice(0,eq).trim()
+      if(keys.has(k))add('warn','LANG_DUP','语言文件重复定义 · '+k,
+        [loc+' · '+keys.get(k).line,loc+' · '+line],'保留需要的那一条翻译，核对两行的用途。')
+      keys.set(k,{line,signature:slots(s.slice(eq+1))})
+    }
+    push(languages,p,{loc,keys})
+  }
+  function texture(x,loc,key){
+    for(const entry of (Array.isArray(x)?x:[x])){
+      const path=typeof entry==='string'?entry:entry?.path
+      if(typeof path==='string'&&path)textures.push({path,loc,key})
+    }
+  }
+  function use(type,id,loc){
+    if(typeof id!=='string'||!id)return
+    refs.push([type,id,loc])
+    push(uses,type+'|'+id,loc+' · '+id)
+  }
+  function blockComponents(components,loc){
+    if(!components)return
+    const g=components['minecraft:geometry']
+    const id=g?.identifier??g
+    if(typeof id==='string'&&!id.startsWith('minecraft:'))refs.push(['模型',id,loc])
+    for(const [face,mat] of Object.entries(components['minecraft:material_instances']||{})){
+      use('地形贴图键',mat?.texture,loc+' · '+face)
+    }
+    const drop=components['minecraft:loot']
+    if(typeof drop==='string'&&drop)refs.push(['掉落表',drop,loc])
+  }
+  function register(j,f,loc,pack){
+    // Server animations live in a separate namespace and cannot fill RP references.
+    if(pack.types.includes('resources')){
+      if(/^render_controllers\/.+\.jsonc?$/i.test(f)){
+        for(const [id,body] of Object.entries(objectMap(j.render_controllers))){
+          if(!id.startsWith('controller.render.')||!body||typeof body!=='object'||Array.isArray(body))continue
+          coverage.renderControllers++
+          define('渲染控制器',id,body,loc+' · '+id)
+        }
+      }
+      const field=/^animations\/.+\.jsonc?$/i.test(f)?'animations':
+        /^animation_controllers\/.+\.jsonc?$/i.test(f)?'animation_controllers':null
+      if(field){
+        const kind=field==='animations'?'动画':'动画控制器'
+        for(const [id,value] of Object.entries(objectMap(j[field]))){
+          if(animationKind(id)===kind&&value&&typeof value==='object'&&!Array.isArray(value)){
+            const where=loc+' · '+field+'.'+id
+            define(kind,id,value,where)
+            if(kind==='动画控制器')push(controllers,id,{names:stateAliases(value,where)})
+          }
+        }
+      }
+    }
+    if(/^ui\/.*\.json$/i.test(f))push(layouts,f,{loc,value:j})
+    if(/^textures\/(item|terrain)_texture\.json$/i.test(f)){
+      const type=/\/item_/i.test(f)?'物品贴图键':'地形贴图键'
+      for(const [key,v] of Object.entries(j.texture_data||{})){
+        define(type,key,v,loc)
+        texture(v?.textures??v,loc+' · '+key,type+'|'+key)
+      }
+    }
+    for(const [key,label] of Object.entries({'minecraft:item':'物品','minecraft:block':'方块','minecraft:entity':'实体','minecraft:client_entity':'客户端实体'})){
+      const x=j[key]
+      if(x)define(label,x.description?.identifier,x,loc)
+    }
+    groupChecks(j['minecraft:entity'],loc,add)
+    if(Array.isArray(j['minecraft:geometry'])){
+      for(const g of j['minecraft:geometry'])define('模型',g?.description?.identifier,g,loc)
+    }
+    if(/^models\//i.test(f)){
+      for(const k of Object.keys(j))if(k.startsWith('geometry.'))define('模型',k,j[k],loc)
+    }
+    const wearable=pack.types.includes('resources')&&/^attachables\/.+\.jsonc?$/i.test(f)&&j['minecraft:attachable']?.description
+    if(wearable){
+      coverage.attachables++
+      define('附着物',wearable.identifier,j['minecraft:attachable'],loc)
+    }
+    const client=wearable||j['minecraft:client_entity']?.description
+    if(Array.isArray(client?.render_controllers)){
+      for(const [i,step] of client.render_controllers.entries()){
+        for(const id of typeof step==='string'?[step]:Object.keys(objectMap(step))){
+          if(/^controller\.render\.[\w.:-]+$/.test(id))refs.push(['渲染控制器',id,loc+' · render_controllers['+i+']'])
+        }
+      }
+    }
+    clientAnimations(client,loc,refs,add,controllerUses)
+    for(const [k,g] of Object.entries(client?.geometry||{})){
+      if(typeof g==='string'&&g.startsWith('geometry.'))refs.push(['模型',g,loc+' · '+k])
+    }
+    for(const [k,t] of Object.entries(client?.textures||{}))texture(t,loc+' · '+k)
+    const block=j['minecraft:block']
+    blockComponents(block?.components,loc)
+    if(Array.isArray(block?.permutations))block.permutations.forEach((x,i)=>
+      blockComponents(x?.components,loc+' · permutations['+i+']'))
+    const item=j['minecraft:item']?.components
+    if(item){
+      const id=j['minecraft:item'].description?.identifier
+      const itemLoc=loc+' · '+(typeof id==='string'?id:'物品')
+      const target=item['minecraft:block_placer']?.block
+      const placed=target?.name??target
+      if(typeof placed==='string'&&!placed.startsWith('minecraft:'))refs.push(['方块',placed,itemLoc])
+      const entity=item['minecraft:entity_placer']?.entity
+      if(typeof entity==='string'&&entity.includes(':')&&!entity.startsWith('minecraft:'))
+        refs.push(['实体',entity.split('<')[0],itemLoc])
+      const returned=item['minecraft:food']?.using_converts_to
+      ref(returned?.item??returned,itemLoc+' · using_converts_to')
+      const icon=item['minecraft:icon']
+      use('物品贴图键',icon?.textures?.default??icon?.texture??icon,itemLoc)
+    }
+    if(/^(loot_tables|trading)\//i.test(f)){
+      const todo=[j]
+      while(todo.length){
+        const obj=todo.pop()
+        if(obj.type==='item')ref(obj.name,loc)
+        if(obj.type==='loot_table'&&typeof obj.name==='string')refs.push(['掉落表',obj.name,loc])
+        if(typeof obj.item==='string')ref(obj.item,loc)
+        for(const child of Object.values(obj))if(child&&typeof child==='object')todo.push(child)
+      }
+    }
+  }
+  function report(){
+    controllerAliases(controllers,controllerUses,add)
+    for(const [path,list] of layouts){
+      if(list.length<2)continue
+      const first=canonical(list[0].value)
+      if(list.some(x=>canonical(x.value)!==first))add('warn','UI_PATH','多份界面布局内容不同 · '+path,
+        list.map(x=>x.loc),'确认是否有意替换原界面。核对加载顺序，并在测试世界中检查显示。')
+    }
+    for(const langs of languages.values()){
+      if(langs.length<2)continue
+      const union=new Set(),params=new Map()
+      for(const {keys,loc} of langs)for(const [key,{line,signature}] of keys){
+        union.add(key)
+        if(signature==null)continue
+        const where=loc+' · '+line+' · 参数 '+(signature||'无')
+        const first=params.get(key)
+        if(!first)params.set(key,{signature,where})
+        else if(first.signature!==signature)add('note','LANG_SLOTS','翻译占位符使用的参数不同 · '+key,
+          [first.where,where],'请核对译文需要的参数编号和数量。调换参数顺序或有意省略时可忽略。')
+      }
+      const missing=[]
+      for(const {keys,loc} of langs){
+        const count=union.size-keys.size
+        if(!count)continue
+        const sample=[]
+        for(const k of union)if(!keys.has(k)){
+          sample.push(k)
+          if(sample.length===3)break
+        }
+        missing.push(loc+' · 少 '+count+' 项，例如 '+sample.join('、'))
+      }
+      if(missing.length)add('note','LANG_KEYS','同一包的语言文件包含不同的翻译键',missing,
+        '按键名对照其他语言文件，确认是否依赖语言回退。译文无需相同。')
+    }
+    const emptyTraces=new Map(),missingTextures=new Map()
+    for(const {path,loc,key} of textures){
+      const trace=[...(uses.get(key)||[]).slice(0,32),loc]
+      const variants=[path,...['.png','.tga','.jpg','.jpeg'].map(s=>path+s)]
+      const found=variants.find(x=>pictures.has(x))
+      if(recordUse){
+        for(const variant of found?[found]:variants)recordUse('贴图|'+variant,loc)
+      }
+      if(found){
+        if(!emptyTraces.has(found))emptyTraces.set(found,trace)
+        continue
+      }
+      const real=variants.map(x=>folded.get(x.toLowerCase())).find(Boolean)
+      if(real)add('warn','CASE','贴图路径大小写不一致 · '+path,[...trace,pictures.get(real)[0].loc],
+        '将引用改成与实际文件完全一致的大小写。')
+      else if(!vanilla('贴图',path,loc)){
+        if(!missingTextures.has(path))missingTextures.set(path,new Set())
+        for(const at of trace)missingTextures.get(path).add(at)
+      }
+    }
+    for(const [path,locations] of missingTextures){
+      add('note','TEXTURE','未在所选包中找到贴图 · '+path,[...locations],
+        '可能使用原版资源或其他资源包。确认来源后再补图。')
+    }
+    for(const [path,files] of pictures){
+      for(const file of files)if(file.size===0)add('error','EMPTY_IMAGE','贴图文件为零字节 · '+path,
+        [...(emptyTraces.get(path)||[]),file.loc],'核对原始图片和打包结果，重新导出有效图片。')
+      if(files.length<2)continue
+      const compared=files.every(x=>x.digest)
+      const different=files.some(x=>x.size!==files[0].size)||(compared&&files.some(x=>x.digest!==files[0].digest))
+      const state=different?'内容不同':compared?'内容相同':'内容未比较'
+      add(different?'warn':'note','DUP','贴图路径重复，'+state+' · '+path,files.map(x=>x.loc),
+        different?'文件内容不同。请确认预期使用哪一份，并核对覆盖顺序。':
+        compared?'文件字节一致，通常无需调整。':'仅比较了路径，请手动核对文件内容。')
+    }
+  }
+  return {image,language,materials,register,report}
+}
+module.exports={resourceIndex,vanillaIndex}
+
+table['./resources']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+// Edges are AND rules. An item may have several alternative producers.
+// Traverse the remaining bipartite graph without recursion or material × result expansion.
+function markLoops(items,rules,byID){
+  const n=items.length+rules.length
+  const outgoing=Array.from({length:n},()=>[]),back=Array.from({length:n},()=>[])
+  function link(x,y){outgoing[x].push(y);back[y].push(x)}
+  for(const [i,r] of rules.entries()){
+    if(r.status!=='unknown')continue
+    const node=items.length+i
+    for(const id of r.inputs){
+      const item=byID.get(id)
+      if(item.status==='unknown')link(item.index,node)
+    }
+    for(const id of r.outputs){
+      const item=byID.get(id)
+      if(item.status==='unknown'&&!item.reason)link(node,item.index)
+    }
+  }
+  const visited=new Uint8Array(n),order=[],loops=[]
+  for(let root=0;root<n;root++){
+    if(visited[root])continue
+    const work=[root]
+    while(work.length){
+      const v=work.pop()
+      if(v<0){order.push(~v);continue}
+      if(visited[v])continue
+      visited[v]=1
+      work.push(~v)
+      for(const w of outgoing[v])if(!visited[w])work.push(w)
+    }
+  }
+  visited.fill(0)
+  while(order.length){
+    const root=order.pop()
+    if(visited[root])continue
+    const work=[root],group=[]
+    while(work.length){
+      const v=work.pop()
+      if(visited[v])continue
+      visited[v]=1
+      group.push(v)
+      for(const w of back[v])if(!visited[w])work.push(w)
+    }
+    if(group.length<2)continue
+    const loop=[]
+    for(const v of group){
+      const entry=v<items.length?items[v]:rules[v-items.length]
+      entry.status='cycle'
+      entry.loop=loops.length
+      if(v<items.length)loop.push(entry.id)
+    }
+    loops.push(loop.sort())
+  }
+  return loops
+}
+
+function solve(rules,initial){
+  const byID=new Map(),items=[],waiting=new Map()
+  function item(id){
+    if(!byID.has(id)){
+      const entry={index:items.length,id,...initial(id)}
+      byID.set(id,entry)
+      items.push(entry)
+    }
+    return byID.get(id)
+  }
+  for(const [i,r] of rules.entries()){
+    r.status='unknown'
+    for(const id of r.inputs){
+      item(id)
+      if(!waiting.has(id))waiting.set(id,[])
+      waiting.get(id).push(i)
+    }
+    for(const id of r.outputs){
+      const output=item(id)
+      if(!r.conditional&&r.type!=='tag')output.target=true
+    }
+  }
+  // Exhaust recipe-only proofs first so a conditional source cannot hide a direct route.
+  for(const phase of ['route','conditional']){
+    const queue=items.filter(x=>x.status!=='unknown')
+    const left=rules.map(r=>r.inputs.length)
+    function supply(i){
+      const r=rules[i]
+      if(r.status!=='unknown'||(phase==='route'&&r.conditional))return
+      if(r.outputs.every(id=>['missing','duplicate'].includes(byID.get(id).reason)))return
+      r.status=phase
+      for(const id of r.outputs){
+        const out=byID.get(id)
+        if(out.status!=='unknown'||out.reason)continue
+        out.status=phase
+        out.via=i
+        queue.push(out)
+      }
+    }
+    for(const [i,r] of rules.entries())if(!left[i])supply(i)
+    for(let at=0;at<queue.length;at++){
+      for(const i of waiting.get(queue[at].id)||[])if(--left[i]===0)supply(i)
+    }
+  }
+  const loops=markLoops(items,rules,byID)
+  const counts={route:0,conditional:0,cycle:0,unknown:0}
+  for(const entry of items){
+    if(entry.target)counts[entry.status]++
+    if(!entry.reason&&entry.status==='unknown')entry.reason='source'
+    delete entry.index
+  }
+  return {items,counts,loops,rules}
+}
+if(typeof module!=='undefined')module.exports={solve}
+
+table['./routes']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+const list=x=>Array.isArray(x)?x:[]
+const text=x=>typeof x==='string'&&x.length>0
+function positive(x){
+  if(x===undefined)return true
+  const max=typeof x==='object'?x?.max:x
+  return Number.isFinite(max)&&max>0
+}
+function enabled(x){
+  return positive(x?.count)&&positive(x?.quantity)&&list(x?.conditions).every(c=>c?.condition!=='random_chance'||positive(c.chance))&&
+    list(x?.functions).every(f=>f?.function!=='set_count'||positive(f.count))
+}
+
+// Only use recognized component references as conditional roots. An orphan table may
+// be activated elsewhere, so expose it as a clue without propagating it as supply.
+function sourceIndex({material,tradeBatch,rule,skip,hint}){
+  const tables=new Map(),roots=new Map()
+  function bind(path,at,prefix){
+    if(text(path)&&path.startsWith(prefix+'/')&&!roots.has(path))roots.set(path,at)
+  }
+  function components(obj,at,block){
+    const loot=obj?.['minecraft:loot']
+    bind(block?loot:loot?.table,at,'loot_tables')
+    if(!block)for(const k of ['minecraft:trade_table','minecraft:economy_trade_table']){
+      bind(obj?.[k]?.table,at,'trading')
+    }
+  }
+  function observe(j,path,at,usable){
+    if(/^(?:trading|loot_tables)\/.+\.json$/i.test(path)){
+      if(!usable||tables.has(path)){
+        tables.set(path,null)
+        skip(at,'来源表读取不完整或同路径有多个候选')
+      }else tables.set(path,{j,at})
+      return
+    }
+    if(!usable)return
+    const entity=path.startsWith('entities/')&&j?.['minecraft:entity']
+    if(entity?.description?.identifier){
+      components(entity.components,at,false)
+      for(const [k,v] of Object.entries(entity.component_groups||{}))components(v,at+' · '+k,false)
+    }
+    const block=path.startsWith('blocks/')&&j?.['minecraft:block']
+    if(block?.description?.identifier){
+      components(block.components,at,true)
+      for(const [i,p] of list(block.permutations).entries())components(p?.components,at+' · permutations['+i+']',true)
+    }
+  }
+  function readLoot(j,at,emit,follow){
+    const todo=[{pools:j?.pools,at}]
+    while(todo.length){
+      const row=todo.pop()
+      if(!Array.isArray(row.pools)){skip(row.at,'掉落表缺少 pools');continue}
+      for(const [i,p] of row.pools.entries()){
+        if(!positive(p?.rolls)||!enabled(p))continue
+        if(!Array.isArray(p?.entries)){skip(row.at,'掉落池缺少 entries');continue}
+        for(const [k,e] of p.entries.entries()){
+          if(!enabled(e)||!positive(e?.weight)||e?.type==='empty')continue
+          const loc=row.at+' · pools['+i+'].entries['+k+']'
+          if(e?.type==='item'&&text(e.name))emit({at:loc,type:'loot',inputs:[],outputs:[material(e.name)]})
+          else if(e?.type==='loot_table'&&Array.isArray(e.pools))todo.push({pools:e.pools,at:loc})
+          else if(e?.type==='loot_table'&&text(e.name)&&e.name.startsWith('loot_tables/'))follow(e.name,loc)
+          else skip(loc,'无法识别的掉落条目')
+        }
+      }
+    }
+  }
+  function readTrades(j,at,emit){
+    if(!Array.isArray(j?.tiers)){skip(at,'交易表缺少 tiers');return}
+    for(const [i,tier] of j.tiers.entries()){
+      for(const [g,group] of [tier,...list(tier?.groups)].entries()){
+        if(!positive(group?.num_to_select))continue
+        for(const [k,t] of list(group?.trades).entries()){
+          const loc=at+' · tiers['+i+']'+(g?'.groups['+(g-1)+']':'')+'.trades['+k+']'
+          if(!positive(t?.max_uses))continue
+          const wants=list(t?.wants),gives=list(t?.gives)
+          if(!wants.length||!gives.length||[...wants,...gives].some(x=>!text(x?.item)||!enabled(x)||x.choice)){
+            skip(loc,'交易材料、备选项或产出未能核实');continue
+          }
+          emit({at:loc,type:'trade',batch:tradeBatch(wants,gives),inputs:wants.map(x=>material(x.item)),outputs:gives.map(x=>material(x.item))})
+        }
+      }
+    }
+  }
+  function finish(){
+    const queue=[],seen=new Set()
+    function enqueue(path,source){
+      if(seen.has(path))return
+      seen.add(path)
+      if(tables.get(path))queue.push({path,source})
+      else if(!tables.has(path))skip(source.at,'未找到来源表 '+path)
+    }
+    for(const [path,at] of roots)enqueue(path,{at})
+    // Keep parent links to avoid copying a chain per nested table.
+    for(let i=0;i<queue.length;i++){
+      const {path,source}=queue[i],{at,j}=tables.get(path)
+      const trace=[]
+      let cur=source
+      while(cur&&trace.length<12){trace.push(cur.at);cur=cur.parent}
+      if(cur)trace.push('…')
+      trace.reverse()
+      const emit=r=>rule({...r,conditional:true,source:trace})
+      if(path.startsWith('trading/'))readTrades(j,at,emit)
+      else readLoot(j,at,emit,(name,loc)=>enqueue(name,{at:loc,parent:source}))
+    }
+    for(const [path,t] of tables){
+      if(!t||seen.has(path))continue
+      const emit=r=>{for(const id of r.outputs)if(id)hint({id,type:r.type,at:r.at})}
+      if(path.startsWith('trading/'))readTrades(t.j,t.at,emit)
+      else readLoot(t.j,t.at,emit,()=>{})
+    }
+  }
+  return {observe,finish}
+}
+module.exports={sourceIndex}
+
+table['./sources']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+const {solve}=require('./routes')
+const {since}=require('./recipes')
+const {sourceIndex}=require('./sources')
+
+// A short, inspectable assumption list, not a vanilla registry or a survival guarantee.
+const commonIDs=new Set(('stick bamboo oak_log oak_planks cobblestone stone dirt sand gravel coal charcoal '+
+  'iron_ingot gold_ingot copper_ingot diamond emerald redstone string leather feather flint paper sugar_cane '+
+  'sugar wheat wheat_seeds carrot potato apple egg bowl glass water_bucket milk_bucket bone bone_meal').split(' ').map(s=>'minecraft:'+s))
+const identifier=/^[a-z0-9_.-]+:[a-z0-9_./-]+(?::-?\d+)?$/i
+function material(x,legacy=false){
+  if(typeof x==='string')return identifier.test(x)?x:null
+  if(!x||typeof x!=='object'||Array.isArray(x))return null
+  if(x.count!=null&&(!Number.isSafeInteger(x.count)||x.count<=0))return null
+  if(typeof x.tag==='string'&&x.tag.trim()&&!x.item)return '#'+x.tag
+  if(typeof x.item!=='string'||!identifier.test(x.item))return null
+  if(legacy&&x.data!=null&&x.data!==0)return Number.isSafeInteger(x.data)?x.item+':'+x.data:null
+  return x.item
+}
+function batchParts(parts,legacy,shape){
+  const sums=new Map()
+  for(const part of parts){
+    const id=material(part,legacy),amount=part?.count??1
+    if(!id||!Number.isSafeInteger(amount)||amount<=0||(shape&&amount!==1))return null
+    const sum=(sums.get(id)||0)+amount
+    if(!Number.isSafeInteger(sum))return null
+    sums.set(id,sum)
+  }
+  return [...sums].map(([id,count])=>({id,count}))
+}
+function reachIndex({starts=[],common=true}={}){
+  if(!Array.isArray(starts)||starts.length>256||starts.some(s=>typeof s!=='string'||!identifier.test(s)||s.length>256))
+    throw Error('起点请填写命名空间和物品 ID，例如 demo:seed。最多 256 个。')
+  const manual=new Set(starts),definitions=new Map(),rules=[],hints=[],skips=[]
+  const members=new Map(),recipeCounts=new Map()
+  let skipped=0,links=0,truncated=false
+  function skip(at,reason){
+    skipped++
+    if(skips.length<100)skips.push({at,reason})
+  }
+  function rule(entry){
+    const {at,inputs,outputs}=entry
+    if(!outputs.length||outputs.some(x=>!x||(x.startsWith('#')&&entry.type!=='tag'))||inputs.some(x=>!x)){
+      skip(at,'材料或产出 ID 无法确认');return
+    }
+    if(rules.length>=12000||links+inputs.length+outputs.length>60000){truncated=true;return}
+    links+=inputs.length+outputs.length
+    rules.push({...entry,inputs:[...new Set(inputs)],outputs:[...new Set(outputs)]})
+  }
+  function tradeBatch(wants,gives){
+    function fixed(x){
+      const count=x.quantity===undefined?1:x.quantity
+      if(!Number.isSafeInteger(count)||count<=0||x.count!==undefined||x.functions?.length||x.filters)return null
+      return {item:x.item,count}
+    }
+    const inputs=batchParts(wants.map(fixed)),outputs=batchParts(gives.map(fixed))
+    return inputs&&outputs?{inputs,outputs}:null
+  }
+  const sources=sourceIndex({material,tradeBatch,rule,skip,hint:x=>{if(hints.length<2000)hints.push(x);else truncated=true}})
+  function observe(j,path,at,usable){
+    sources.observe(j,path,at,usable)
+    if(!usable)return
+    for(const field of ['minecraft:item','minecraft:block']){
+      const id=j[field]?.description?.identifier
+      const folder=field==='minecraft:item'?'items/':'blocks/'
+      if(typeof id!=='string'||!path.startsWith(folder)||!path.endsWith('.json'))continue
+      definitions.set(id,(definitions.get(id)||0)+1)
+      const tags=j[field].components?.['minecraft:tags']?.tags
+      if(field!=='minecraft:item'||!Array.isArray(tags)||typeof j.format_version!=='string'||!since(j.format_version,20,50))continue
+      for(const tag of new Set(tags)){
+        if(typeof tag!=='string'||!tag.trim())continue
+        const key='#'+tag
+        if(!members.has(key))members.set(key,[])
+        members.get(key).push({id,at})
+      }
+    }
+  }
+  function recipe(key,r,parsed,path,at,usable){
+    if(!usable||!/^recipes\/.+\.json$/i.test(path)){skip(at,'需要明确的行为包配方文件');return}
+    const type=key.slice('minecraft:recipe_'.length)
+    const name=r.description?.identifier
+    if(typeof name==='string'&&name)recipeCounts.set(name,(recipeCounts.get(name)||0)+1)
+    if(type==='smithing_transform'&&r.template&&r.base&&r.addition&&r.result){
+      parsed={inputs:[r.template,r.base,r.addition],out:[r.result]}
+    }
+    if(!parsed){skip(at,'配方类型暂不支持或格式不完整');return}
+    const inputs=batchParts(parsed.slots||parsed.inputs,parsed.legacy,!!parsed.slots)
+    const outputs=batchParts(parsed.out,parsed.legacy,false)
+    const batch=inputs&&outputs?{inputs,outputs}:null
+    const reviewable=[...parsed.inputs,...parsed.out].every(v=>typeof v==='string'||
+      (v&&typeof v==='object'&&Object.keys(v).every(k=>['item','count'].includes(k))))
+    rule({type,at,batch,reviewable,recipe:typeof name==='string'?name:'',stations:Array.isArray(r.tags)?r.tags.filter(x=>typeof x==='string'):[],
+      inputs:parsed.inputs.map(v=>material(v,parsed.legacy)),outputs:parsed.out.map(v=>material(v,parsed.legacy))})
+  }
+  function report(partial,spawnable){
+    const active=rules.filter(r=>{
+      if(!(recipeCounts.get(r.recipe)>1))return true
+      skip(r.at,'配方 ID 重复，无法确定生效来源')
+      return false
+    })
+    rules.length=0
+    for(const r of active)rules.push(r)
+    const usedTags=new Set()
+    for(const r of rules)for(const id of r.inputs)if(id.startsWith('#'))usedTags.add(id)
+    for(const tag of usedTags)for(const {id,at} of members.get(tag)||[]){
+      rule({type:'tag',at,inputs:[id],outputs:[tag]})
+    }
+    sources.finish()
+    const assumed=new Set()
+    function initial(id){
+      if(manual.has(id))return {status:'route',reason:'manual'}
+      if(common&&commonIDs.has(id)){assumed.add(id);return {status:'route',reason:'common'}}
+      if(id.startsWith('#'))return members.has(id)?{status:'unknown'}:{status:'unknown',reason:'tag'}
+      const count=definitions.get(id.replace(/^([^:]+:[^:]+):-?\d+$/,'$1'))
+      if(spawnable?.has(id))return {status:'unknown',reason:'egg'}
+      if(!id.startsWith('minecraft:')&&!count)return {status:'unknown',reason:'missing'}
+      if(count>1)return {status:'unknown',reason:'duplicate'}
+      return {status:'unknown'}
+    }
+    for(const r of rules)if(r.reviewable){
+      r.reviewable=r.inputs.concat(r.outputs).every(id=>!id.startsWith('#')&&id.split(':').length===2&&
+        (id.startsWith('minecraft:')||definitions.get(id)===1))
+    }
+    const graph=solve(rules,initial)
+    return {...graph,common,assumed:[...assumed],starts:[...manual],hints,skips,skipped,truncated,
+      incomplete:!!(partial||skipped||truncated)}
+  }
+  return {recipe,observe,report}
+}
+module.exports={reachIndex}
+
+table['./reach']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+// Exact integer witnesses for a deliberately narrow, bounded class of recipe comparisons.
+function gcd(a,b){
+  while(b)[a,b]=[b,a%b]
+  return a
+}
+function review(reach){
+  const gains=[],costs=[],edges=new Map(),groups=new Map()
+  let truncated=false,examined=0,search=60000,checks=30000,overflow=0
+  const cap=200,maxLength=6
+  function number(x){
+    if(x>BigInt(Number.MAX_SAFE_INTEGER)){overflow++;return null}
+    return Number(x)
+  }
+  const source=r=>({recipe:r.recipe,at:r.at,stations:r.stations})
+  function step(r,batches){
+    const scale=rows=>rows.map(x=>({id:x.id,count:number(BigInt(x.count)*batches)}))
+    return {...source(r),batches:number(batches),needs:scale(r.batch.inputs),produces:scale(r.batch.outputs)}
+  }
+  function compare(a,b){
+    const x=a.batch,y=b.batch
+    const p=BigInt(x.outputs[0].count),q=BigInt(y.outputs[0].count)
+    const common=p*q/gcd(p,q)
+    const old=overflow
+    const left=step(a,common/p),right=step(b,common/q)
+    if(overflow!==old)return
+    const other=new Map(right.needs.map(v=>[v.id,v.count]))
+    const signs=new Set(left.needs.map(v=>Math.sign(v.count-other.get(v.id))))
+    signs.delete(0)
+    if(signs.size!==1)return
+    const [higher,lower]=signs.has(1)?[left,right]:[right,left]
+    costs.push({output:left.produces[0],higher,lower})
+  }
+  for(const r of reach.rules){
+    if(!r.reviewable||!r.batch||!['shaped','shapeless'].includes(r.type))continue
+    const {inputs,outputs}=r.batch
+    if(!inputs.length||!outputs.length)continue
+    examined++
+    const balance=new Map(outputs.map(x=>[x.id,x.count]))
+    for(const x of inputs)balance.set(x.id,(balance.get(x.id)||0)-x.count)
+    if([...balance.values()].every(x=>x>=0)){
+      const gain=[...balance].filter(([,n])=>n>0).map(([id,count])=>({id,count}))
+      if(gain.length){
+        if(gains.length<cap)gains.push({seed:inputs,gain,steps:[step(r,1n)]})
+        else truncated=true
+      }
+      continue
+    }
+    if(outputs.length!==1||inputs.some(x=>x.id===outputs[0].id))continue
+    const output=outputs[0]
+    if(inputs.length===1){
+      const from=inputs[0].id
+      if(!edges.has(from))edges.set(from,[])
+      edges.get(from).push({from,to:output.id,r})
+    }
+    if(inputs.length>32){truncated=true;continue}
+    const key=JSON.stringify([output.id,inputs.map(x=>x.id).sort()])
+    if(!groups.has(key))groups.set(key,[])
+    const group=groups.get(key)
+    for(const earlier of group){
+      if(--checks<0||costs.length>=cap){truncated=true;break}
+      compare(earlier,r)
+    }
+    group.push(r)
+  }
+  function witness(path){
+    const batches=[1n]
+    for(let i=1;i<path.length;i++){
+      const produced=batches[i-1]*BigInt(path[i-1].r.batch.outputs[0].count)
+      const need=BigInt(path[i].r.batch.inputs[0].count)
+      const scale=need/gcd(need,produced)
+      for(let j=0;j<i;j++)batches[j]*=scale
+      batches.push(produced*scale/need)
+    }
+    const start=batches[0]*BigInt(path[0].r.batch.inputs[0].count)
+    const finish=batches.at(-1)*BigInt(path.at(-1).r.batch.outputs[0].count)
+    if(finish<=start)return
+    const old=overflow,steps=path.map((x,i)=>step(x.r,batches[i]))
+    if(overflow!==old)return
+    const id=path[0].from
+    gains.push({seed:[{id,count:Number(start)}],gain:[{id,count:Number(finish-start)}],steps})
+  }
+  // Start at the smallest identifier so rotations of the same cycle appear once.
+  function walk(root,current,path,seen){
+    for(const edge of edges.get(current)||[]){
+      if(--search<0||gains.length>=cap){truncated=true;return}
+      if(edge.to<root)continue
+      if(edge.to===root)witness([...path,edge])
+      else if(!seen.has(edge.to)&&edges.has(edge.to)){
+        if(path.length+1>=maxLength){truncated=true;continue}
+        seen.add(edge.to)
+        walk(root,edge.to,[...path,edge],seen)
+        seen.delete(edge.to)
+      }
+    }
+  }
+  for(const id of edges.keys()){
+    walk(id,id,[],new Set([id]))
+    if(search<0||gains.length>=cap)break
+  }
+  return {examined,gains,costs,truncated:truncated||overflow>0,maxLength}
+}
+module.exports={review}
+
+table['./production']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+const {parseDocument}=require('./syntax')
+const {reachIndex}=require('./reach')
+const {review}=require('./production')
+
+const {resourceIndex,vanillaIndex}=require('./resources')
+const {packIndex}=require('./packs')
+const {worldKind,worldIndex}=require('./worlds')
+const {recipeIndex,canonical}=require('./recipes')
+
+function duplicateAdvice(kind,incomplete,same){
+  if(kind==='包 UUID')return '检查是否同时装入了同一包的两个版本。先确认依赖，再选择需要的版本。'
+  if(kind==='材质'){
+    if(incomplete)return '先核对重复键，再比较同名材质。'
+    return same?'父材质和定义相同，通常无需调整。':
+      '核对同名材质的父材质和定义，检查是否有意替换。实际显示需在游戏内确认。'
+  }
+  if(kind==='掉落表'){
+    if(incomplete)return '先修复读取、语法或重复键问题，再比较所有来源。'
+    return same?'解析后的定义一致，通常无需调整。':
+      '对照各来源的物品、权重和条件，确认是否有意覆盖。实际掉落请在独立世界验证。'
+  }
+  return '先确认是否有意覆盖，再核对加载顺序。作者改名时请同步修改引用。'
+}
+
+// Optional private trace for comparisons. Never serialize parsed documents in reports.
+function inspect({docs,warnings=[],reachOptions},trace){
+  const reach=reachIndex(reachOptions),uncertain=new Set(),spawnable=new Map()
+  const emptyPreview=trace?.emptyPreview===true
+  const issues=[],packs=[],defs=new Map(),refs=[]
+  const slots={note:[],warn:[]}
+  const coverage={strict:0,relaxed:0,relaxedFiles:[],invalid:0,unassigned:0,readErrors:warnings.length,
+    scripts:0,attachables:0,renderControllers:0,vanilla:[],materials:0,images:0,compared:0,languages:0,other:0}
+  let total=0,ambiguousJSONCount=0
+  const counts={error:0,warn:0,note:0}
+  function add(level,code,title,where,fix,topic='files'){
+    total++;counts[level]++
+    // Earlier low-priority results must not hide later errors in large packs.
+    let index=issues.length
+    if(index===2000){
+      if(level==='note')return
+      index=slots.note.pop()
+      if(index===undefined&&level==='error')index=slots.warn.pop()
+      if(index===undefined)return
+    }
+    slots[level]?.push(index)
+    issues[index]={level,code,topic,title,where,fix}
+  }
+  for(const w of warnings)add('error','READ',w,[],w.includes('MiB 上限')?'请先确认该文件大小和用途，超限文件未读入，本报告不完整。':'请解压成文件夹后重试，当前报告不完整。')
+  const roots=new Map(),sources=new Set(docs.map(x=>x.source)),covered=new Set()
+  const orphans=new Map(),ambiguousJSON=new WeakSet()
+  const keyFor=(source,root)=>source+'\0'+root
+  function parse(d){
+    const location=d.source+d.path
+    try{
+      const parsed=parseDocument(d.text)
+      coverage[parsed.relaxed?'relaxed':'strict']++
+      if(parsed.duplicates.length){ambiguousJSON.add(d);ambiguousJSONCount++}
+      if(parsed.relaxed)coverage.relaxedFiles.push(location)
+      for(const {name,first,second} of parsed.duplicates){
+        add('error','JSON_KEY','同一个对象重复定义了键 · '+name,
+          [location+' · '+first,location+' · '+second],
+          '保留预期的值并合并其他字段。后续检查按最后一次定义读取。')
+      }
+      if(trace?.content&&!parsed.duplicates.length)trace.content.set(d,canonical(parsed.value))
+      return parsed.value
+    }catch(e){
+      coverage.invalid++
+      add('error','JSON',d.text?.trim()?'JSON 内容无法解析':'JSON 文件为空',[location],
+        e instanceof RangeError?'嵌套层级过深，已停止分析此文件。':'检查括号、逗号、引号和文件编码。')
+    }
+  }
+  function define(group,id,value,where){
+    if(typeof id!=='string'||!id)return
+    const key=group+'|'+id
+    if(!defs.has(key))defs.set(key,[])
+    defs.get(key).push({value,where})
+  }
+  const inTopic=topic=>(...args)=>add(...args,topic)
+  const manifests=packIndex(inTopic('packs'),define)
+  for(const d of docs){
+    if(!/(^|\/)manifest\.json$/i.test(d.path))continue
+    covered.add(d.source)
+    const m=d.unreadable?null:parse(d),root=d.path.slice(0,-13)
+    roots.set(keyFor(d.source,root),null) // Invalid subpacks cannot inherit the outer manifest.
+    if(!m)continue
+    const pack=manifests.register(m,d.source,root,d.source+d.path)
+    if(pack){
+      packs.push(pack)
+      if(ambiguousJSON.has(d)){uncertain.add(pack);trace?.ambiguous.add(pack)}
+      roots.set(keyFor(d.source,root),pack)
+      trace?.owners.set(d,pack)
+    }
+  }
+  manifests.resolve()
+  const ownersByUUID=new Map()
+  for(const p of packs){
+    const earlier=ownersByUUID.get(p.uuid)
+    if(earlier){uncertain.add(earlier);uncertain.add(p)}
+    else ownersByUUID.set(p.uuid,p)
+  }
+  const worlds=worldIndex(packs,inTopic('packs'),emptyPreview)
+  function ref(id,where,topic){
+    if(typeof id==='string'&&id.includes(':')&&!id.startsWith('minecraft:'))refs.push(['物品',id,where,topic])
+  }
+  const vanilla=vanillaIndex(coverage)
+  const resources=resourceIndex({add:inTopic('assets'),define,ref,refs,coverage,vanilla,recordUse:trace?.recordUse})
+  const recipes=recipeIndex(inTopic('recipes'),(id,loc)=>ref(id,loc,'recipes'))
+  for(const d of docs){
+    let dir=d.path.slice(0,d.path.lastIndexOf('/')+1),p
+    if(/(^|\/)manifest\.json$/i.test(d.path))continue
+    while(dir&&!roots.has(keyFor(d.source,dir)))dir=dir.slice(0,dir.slice(0,-1).lastIndexOf('/')+1)
+    p=roots.get(keyFor(d.source,dir))
+    const kind=worldKind(d.path)
+    if(kind&&(!p||p.types.includes('world_template'))){
+      covered.add(d.source)
+      const rows=parse(d)
+      if(rows)worlds.register(kind,d.source+d.path,rows,ambiguousJSON.has(d))
+      continue
+    }
+    if(!p){
+      coverage.unassigned++
+      if(!orphans.has(d.source))orphans.set(d.source,[])
+      orphans.get(d.source).push(d.source+d.path)
+      continue
+    }
+    trace?.owners.set(d,p)
+    const f=d.path.slice(p.root.length),loc=d.source+d.path
+    if(/\.(?:js|mjs|ts)$/i.test(f)){
+      coverage.scripts++
+      manifests.scriptFile(p,f,loc,d.size)
+      continue
+    }
+    if(/^textures\/.+\.(png|tga|jpg|jpeg)$/i.test(f)){
+      resources.image(f,d,loc);continue
+    }
+    const loot=/^loot_tables\/.+\.json$/i.test(f)
+    if(d.unreadable){
+      if(loot)define('掉落表',f,undefined,loc)
+      if(p.types.includes('data'))reach.observe(null,f,loc,false)
+      continue
+    }
+    if(d.text!==undefined&&/^texts\/[^/]+\.lang$/i.test(f)){resources.language(p,d,loc);continue}
+    if(d.text===undefined||/\.lang$/i.test(f)){coverage.other++;continue}
+    if(/\.material$/i.test(f)){
+      if(!/^materials\/.+\.material$/i.test(f)||!p.types.includes('resources')){coverage.other++;continue}
+      coverage.materials++
+      const material=parse(d)
+      if(material)resources.materials(material,loc,ambiguousJSON.has(d))
+      continue
+    }
+    const j=parse(d)
+    if(loot)define('掉落表',f,ambiguousJSON.has(d)?undefined:j,loc)
+    if(!j){if(p.types.includes('data'))reach.observe(null,f,loc,false);continue}
+    resources.register(j,f,loc,p)
+    const usable=p.types.includes('data')&&!uncertain.has(p)&&!ambiguousJSON.has(d)
+    if(p.types.includes('data'))reach.observe(j,f,loc,usable)
+    const actor=j['minecraft:entity']?.description
+    if(usable&&/^entities\/.+\.json$/i.test(f)&&actor?.is_spawnable===true&&typeof actor.identifier==='string')
+      spawnable.set(actor.identifier+'_spawn_egg',actor.identifier)
+    for(const [kind,r] of Object.entries(j)){
+      if(!kind.startsWith('minecraft:recipe_')||!r)continue
+      define('配方',r.description?.identifier,r,loc)
+      const parsed=recipes.register(kind,r,loc,j.format_version)
+      reach.recipe(kind,r,parsed,f,loc,usable)
+    }
+  }
+  if(!packs.length&&!emptyPreview)add('error','EMPTY','没有识别到有效的模组清单',[],worlds.lists.length?
+    '已收到世界清单，请继续添加要核对的行为包或资源包。':'请选择包含 manifest.json 的目录、mcpack、mcaddon 或 ZIP。')
+  coverage.scriptEntries=manifests.checkEntries()
+  recipes.report()
+  if(packs.length)for(const source of sources){
+    if(!covered.has(source))add('error','UNSCANNED','此输入没有可识别的清单',[source],'请确认文件夹或压缩包内包含 manifest.json。此输入未参与分析。')
+  }
+  for(const [source,paths] of orphans){
+    if(!covered.has(source))continue
+    add('warn','ORPHAN',paths.length+' 个文件未归属到有效的包',paths,
+      '这些文件未参与检查。若它们属于另一个包，请确认对应目录有可读的 manifest.json。')
+  }
+  for(const [key,list] of defs){
+    if(list.length<2)continue
+    const [kind,...parts]=key.split('|')
+    const known=list.filter(x=>x.value!==undefined)
+    const first=canonical(known[0]?.value)
+    const same=known.every(x=>canonical(x.value)===first)
+    const incomplete=known.length!==list.length
+    const showState=kind==='掉落表'||kind==='材质'
+    const state=!same?'内容不同':incomplete?'无法完整比较':'内容相同'
+    const title=kind+' 重复'+(showState?'，'+state:'')+' · '+parts.join('|')
+    const topic=kind==='包 UUID'?'packs':kind==='配方'?'recipes':'assets'
+    const level=kind==='包 UUID'?'error':same?'note':'warn'
+    add(level,'DUP',title,list.map(x=>x.where),duplicateAdvice(kind,incomplete,same),topic)
+  }
+  for(const [egg,id] of spawnable){
+    if(defs.get('实体|'+id)?.length!==1||defs.has('物品|'+egg)||defs.has('方块|'+egg))spawnable.delete(egg)
+  }
+  for(const [type,id,loc,topic] of refs){
+    const key=type+'|'+id
+    const block=type==='物品'&&!defs.has(key)&&defs.has('方块|'+id)
+    trace?.recordUse(block?'方块|'+id:key,loc)
+    if(defs.has(key)||block||vanilla(type,id,loc))continue
+    if(type==='物品'&&spawnable.has(id)){
+      const key='实体|'+spawnable.get(id)
+      trace?.recordUse(key,loc)
+      add('note','SPAWN_EGG','可能由实体注册的刷怪蛋 · '+id,[loc,defs.get(key)[0].where],
+        '实体声明了 is_spawnable。请在副本核实物品 ID 和配方，暂不推断已能制作。',topic||'assets')
+      continue
+    }
+    if(['模型','物品贴图键','地形贴图键','掉落表','动画','动画控制器','渲染控制器'].includes(type)){
+      add('note','EXTERNAL','所选包中未发现'+type+' · '+id,[loc],'请先排除原版或外部依赖提供的资源，再检查名称与路径。','assets')
+      continue
+    }
+    add('warn','REF','未找到'+type+' · '+id,[loc],'一起导入依赖包再检查。若仍缺失，请核对命名空间和拼写。',topic||'assets')
+  }
+  resources.report()
+  if(trace)for(const [key,rows] of defs){
+    if(key.startsWith('包 UUID|'))continue
+    trace.definitions.set(key,rows.map(x=>x.where))
+    if(trace.values&&rows.length===1&&rows[0].value!==undefined)trace.values.set(key,canonical(rows[0].value))
+  }
+  const reachability=reach.report(coverage.invalid||coverage.unassigned||coverage.readErrors||ambiguousJSONCount||uncertain.size||(!packs.length&&!emptyPreview),spawnable)
+  return {version:'0.6.1',production:review(reachability),reachability,packs,worldLists:worlds.lists,files:docs.length,json:coverage.strict+coverage.relaxed,coverage,total,counts,issues,truncated:total>issues.length}
+}
+if(typeof module!=='undefined')module.exports={inspect}
+
+table['./analyze']=module.exports
+})({exports:{}})
+;(function(module){
+'use strict'
+const {inspect}=require('./analyze')
+const {isUuid}=require('./packs')
+const caution='仅依据所选文件的静态引用。旧存档的背包、容器或已放置方块仍可能使用原 ID，操作前请备份并在副本验证。'
+const maxRows=2000
+
+function snapshot(input,{upgrade=false,emptyPreview=false}={}){
+  const owners=new Map(),definitions=new Map(),locations=new Map(),content=upgrade?new Map():null
+  const users=new Map(),ambiguous=new Set(),values=upgrade?new Map():null
+  function recordUse(key,loc){
+    if(!users.has(key))users.set(key,new Set())
+    users.get(key).add(loc)
+  }
+  const report=inspect(input,{owners,definitions,content,emptyPreview,recordUse,ambiguous,values})
+  for(const d of input.docs){
+    const pack=owners.get(d)
+    const loc=d.source+d.path
+    locations.set(loc,d)
+    if(!pack)continue
+    const relative=d.path.slice(pack.root.length)
+    if(/^textures\/.+\.(png|tga|jpe?g)$/i.test(relative)){
+      const key='贴图|'+relative
+      if(!definitions.has(key))definitions.set(key,[])
+      definitions.get(key).push(loc)
+    }
+  }
+  return {input,owners,definitions,locations,report,content,users,ambiguous,values}
+}
+
+// Labels can contain " · ". Match a complete indexed file before removing field suffixes.
+function documentAt(state,label){
+  let key=label
+  while(!state.locations.has(key)){
+    const i=key.lastIndexOf(' · ')
+    if(i<0)return null
+    key=key.slice(0,i)
+  }
+  return state.locations.get(key)
+}
+function locate(state,label){
+  return state.owners.get(documentAt(state,label))
+}
+function bucket(){
+  const counts={}
+  const data={counts,unchanged:0,truncated:false}
+  for(const name of ['added','gone','detached','lost','retained','introduced','modified','files','unchecked','routes']){
+    data[name]=[]
+    counts[name]=0
+  }
+  function put(name,row){
+    counts[name]++
+    if(data[name].length<maxRows)data[name].push(row)
+    else data.truncated=true
+  }
+  return {data,put}
+}
+function issueKey(state,item,identities){
+  if(!identities)return JSON.stringify([item.code,item.level,item.title,item.where])
+  const paths=item.where.map(loc=>{
+    const pack=locate(state,loc)
+    if(pack)return [identities.get(pack),loc.slice(pack.source.length+pack.root.length)]
+    return loc.replace(/^(?:.* › |\d+ · )(?=world_(?:resource|behavior)_packs\.json)/i,'')
+  })
+  return JSON.stringify([item.code,item.level,item.title,paths.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])
+}
+function issueDelta(old,next,b,removed,identities){
+  const remaining=new Map()
+  for(const x of old.report.issues){
+    const key=issueKey(old,x,identities)
+    if(!remaining.has(key))remaining.set(key,[])
+    remaining.get(key).push(x)
+  }
+  for(const x of next.report.issues){
+    const before=remaining.get(issueKey(next,x,identities))
+    if(before?.length){before.pop();b.data.unchanged++}
+    else b.put('added',x)
+  }
+  for(const items of remaining.values())for(const x of items){
+    const detached=x.where.length&&x.where.every(s=>removed.has(locate(old,s)))
+    b.put(detached?'detached':'gone',x)
+  }
+}
+function labelFor(state,loc){
+  const p=locate(state,loc)
+  return p?p.name+' · '+loc:loc
+}
+function userLabels(next,key){
+  return [...(next.users.get(key)||[])].map(s=>labelFor(next,s))
+}
+function describeID(key){
+  const i=key.indexOf('|')
+  return {kind:key.slice(0,i),id:key.slice(i+1)}
+}
+function providers(old,next,b,removed,identities){
+  for(const [key,paths] of old.definitions){
+    const after=next.definitions.get(key)||[]
+    const current=identities&&new Set(after.map(s=>identities.get(locate(next,s))))
+    const lost=paths.filter(s=>{
+      const owner=locate(old,s)
+      return identities?!current.has(identities.get(owner)):removed.has(owner)
+    })
+    if(!lost.length)continue
+    b.put(after.length?'retained':'lost',{...describeID(key),before:lost.map(s=>labelFor(old,s)),
+      where:after.map(s=>labelFor(next,s)),users:userLabels(next,key)})
+  }
+  if(identities)for(const [key,paths] of next.definitions){
+    if(!old.definitions.has(key))b.put('introduced',{...describeID(key),where:paths.map(s=>labelFor(next,s))})
+  }
+}
+// A unique ID inside a paired pack can change even when the path and version stay put.
+// Compare only unambiguous parsed definitions. Keep their contents out of the public report.
+function definitionChanges(old,next,pairs,b){
+  const matched=new Set(pairs.filter(p=>p.status==='matched').map(p=>p.uuid))
+  for(const [key,value] of old.values){
+    if(!next.values.has(key)||value===next.values.get(key))continue
+    const a=old.definitions.get(key)[0],z=next.definitions.get(key)[0]
+    const uuid=locate(old,a)?.uuid
+    if(!matched.has(uuid)||locate(next,z)?.uuid!==uuid)continue
+    if(!old.content.has(documentAt(old,a))||!next.content.has(documentAt(next,z)))continue
+    b.put('modified',{...describeID(key),before:[labelFor(old,a)],where:[labelFor(next,z)],
+      users:userLabels(next,key)})
+  }
+}
+function limitations(report){
+  const c=report.coverage
+  return !!(report.reachability.incomplete||c.readErrors||c.invalid||c.unassigned||report.truncated||
+    report.issues.some(x=>['JSON_KEY','MANIFEST','UNSCANNED','EMPTY','ANIMATION_LIMIT','WORLD_FORMAT','VERSION','TYPE'].includes(x.code)))
+}
+function routeDelta(left,right,b){
+  const targets=r=>new Map(r.items.filter(x=>x.target).map(x=>[x.id,x.status]))
+  const before=targets(left),after=targets(right)
+  for(const id of new Set([...before.keys(),...after.keys()])){
+    const from=before.get(id)||'none',to=after.get(id)||'none'
+    if(from!==to)b.put('routes',{id,from,to})
+  }
+}
+function result(kind,base,next,b,extra){
+  routeDelta(base.report.reachability,next.report.reachability,b)
+  return {version:base.report.version,kind,caution,before:base.report,after:next.report,
+    incomplete:limitations(base.report)||limitations(next.report)||b.data.truncated,
+    changes:b.data,...extra}
+}
+function preview(base,disabled=[]){
+  const packs=base.report.packs
+  const ids=[...new Set(disabled)].sort((a,b)=>a-b)
+  if(ids.some(id=>!Number.isInteger(id)||id<1||id>packs.length))throw Error('请按原始包列表选择有效序号。')
+  const removed=new Set(ids.map(n=>packs[n-1]))
+  // Filter by the original manifest boundary. Never let the parent inherit disabled files.
+  const docs=base.input.docs.filter(d=>!removed.has(base.owners.get(d)))
+  const next=ids.length?snapshot({...base.input,docs},{emptyPreview:removed.size===packs.length}):base
+  const b=bucket()
+  issueDelta(base,next,b,removed)
+  providers(base,next,b,removed)
+  return result('preview',base,next,b,{disabled:ids})
+}
+
+function role(pack){
+  const bp=pack.types.some(t=>t==='script'||t==='data'),rp=pack.types.includes('resources')
+  return (bp?'BP':'')+(rp?'RP':'')
+}
+function pairPacks(old,next){
+  const index=new Map()
+  for(const [side,state] of [['before',old],['after',next]]){
+    state.report.packs.forEach(({uuid},i)=>{
+      if(!index.has(uuid))index.set(uuid,{uuid,before:[],after:[]})
+      index.get(uuid)[side].push(i+1)
+    })
+  }
+  for(const pair of index.values()){
+    const {before,after,uuid}=pair
+    const a=old.report.packs[before[0]-1],z=next.report.packs[after[0]-1]
+    if(old.ambiguous.has(a)||next.ambiguous.has(z)||!isUuid(uuid)||before.length>1||after.length>1||!role(a||z)||(a&&z&&role(a)!==role(z))){
+      pair.status='uncertain'
+    }else pair.status=!a?'onlyAfter':!z?'onlyBefore':'matched'
+  }
+  return [...index.values()]
+}
+function direction(a,z){
+  if(!a||!z)return 'unknown'
+  if(a===z)return 'same'
+  if(![a,z].every(s=>/^\d+\.\d+\.\d+$/.test(s)&&s.split('.').every(x=>Number.isSafeInteger(Number(x)))))return 'different'
+  const old=a.split('.').map(Number),next=z.split('.').map(Number)
+  for(let i=0;i<3;i++)if(old[i]!==next[i])return old[i]<next[i]?'upgrade':'downgrade'
+  return 'different'
+}
+function dependencyDelta(a,z){
+  const keys=p=>new Set(p.dependencies.map(d=>(d.uuid||d.module_name)+' @ '+(d.version||'?')))
+  const before=keys(a),after=keys(z)
+  return {added:[...after].filter(k=>!before.has(k)),removed:[...before].filter(k=>!after.has(k))}
+}
+function fileIndex(state){
+  const files=new Map(state.report.packs.map(p=>[p,new Map()]))
+  for(const [doc,p] of state.owners)files.get(p).set(doc.path.slice(p.root.length),doc)
+  return files
+}
+function fileChange(old,next,a,z){
+  if(a?.unreadable||z?.unreadable)return 'unchecked'
+  if(!a)return 'added'
+  if(!z)return 'removed'
+  if(old.content?.has(a)&&next.content?.has(z))return old.content.get(a)===next.content.get(z)?'':'modified'
+  if(a.text!=null&&z.text!=null&&/\.lang$/i.test(a.path))return a.text===z.text?'':'modified'
+  if(a.digest&&z.digest)return a.digest===z.digest?'':'modified'
+  if(a.size!=null&&z.size!=null&&a.size!==z.size)return 'modified'
+  return 'unchecked'
+}
+function compare(old,next){
+  if(!old.content)old=snapshot(old.input,{upgrade:true})
+  if(!next.content)next=snapshot(next.input,{upgrade:true})
+  if(!old.report.packs.length||!next.report.packs.length)throw Error('旧版和新版都需要至少一个可识别的包。')
+  const pairs=pairPacks(old,next),identities=new Map(),removed=new Set(),b=bucket()
+  const beforeFiles=fileIndex(old),afterFiles=fileIndex(next)
+  for(const pair of pairs){
+    const {status,uuid,before,after}=pair
+    for(const i of before){
+      const p=old.report.packs[i-1]
+      identities.set(p,status==='onlyBefore'?'old-'+i:uuid)
+      if(status==='onlyBefore')removed.add(p)
+    }
+    for(const i of after)identities.set(next.report.packs[i-1],status==='onlyAfter'?'new-'+i:uuid)
+    if(status!=='matched')continue
+    const a=old.report.packs[before[0]-1],z=next.report.packs[after[0]-1]
+    pair.version=direction(a.version,z.version)
+    pair.dependencies=dependencyDelta(a,z)
+    pair.files=0
+    pair.unchecked=0
+    const oldDocs=beforeFiles.get(a),newDocs=afterFiles.get(z)
+    for(const path of new Set([...oldDocs.keys(),...newDocs.keys()])){
+      const change=fileChange(old,next,oldDocs.get(path),newDocs.get(path))
+      if(!change)continue
+      const group=change==='unchecked'?'unchecked':'files'
+      pair[group]++
+      b.put(group,{uuid,name:z.name,path,change})
+    }
+    pair.sameVersionChanged=pair.version==='same'&&pair.files>0
+  }
+  issueDelta(old,next,b,removed,identities)
+  providers(old,next,b,removed,identities)
+  definitionChanges(old,next,pairs,b)
+  const r=result('upgrade',old,next,b,{pairs})
+  if(pairs.some(p=>p.status==='uncertain')||b.data.counts.unchecked)r.incomplete=true
+  return r
+}
+module.exports={snapshot,preview,compare}
+
+table['./changes']=module.exports
+})({exports:{}})
+const {collect}=require('./read')
+const {snapshot,preview,compare}=require('./changes')
+function sample(updated=false){
+  const docs=[]
+  const uuid=i=>'00000000-0000-4000-8000-00000000000'+i
+  for(const [i,name] of ['茶园','小镇','茶园贴图'].entries()){
+    const source=name+'.mcpack › '
+    const put=(path,x)=>docs.push({source,path,text:JSON.stringify(x)})
+    put('manifest.json',{format_version:2,header:{name,uuid:uuid(i),version:updated&&i===1?[1,1,0]:[1,0,0]},
+      modules:[{type:i===2?'resources':'data',uuid:uuid(i+3),version:[1,0,0]}],
+      dependencies:i?[]:[{uuid:uuid(2),version:[1,1,0]}]})
+    if(i===0)put('items/soup.json',{'minecraft:item':{description:{identifier:'garden:soup'},
+      components:{'minecraft:max_stack_size':updated?32:16,'minecraft:food':{using_converts_to:'town:bowl'}}}})
+    if(i===0){
+      for(const part of ['seed','leaf','tea','glaze','glazed']){
+        put('items/'+part+'.json',{'minecraft:item':{description:{identifier:'garden:'+part}}})
+      }
+      for(const part of ['paper','box','token','bundle']){
+        put('items/'+part+'.json',{'minecraft:item':{description:{identifier:'garden:'+part}}})
+      }
+      function batch(name,id,q,output,count){
+        put('recipes/'+name+'.json',{'minecraft:recipe_shapeless':{
+          description:{identifier:'garden:'+name},tags:['crafting_table'],
+          ingredients:[{item:id,count:q}],result:{item:'garden:'+output,count}}})
+      }
+      batch('paper','minecraft:bamboo',updated?3:2,'paper',4)
+      batch('pulp','minecraft:sugar_cane',1,'paper',3)
+      batch('box','garden:paper',3,'box',4)
+      batch('box_extra','garden:paper',5,'box',4)
+      batch('pack','garden:token',9,'bundle',1)
+      batch('unpack','garden:bundle',1,'token',updated?9:10)
+      function craft(name,materials,output=name){
+        put('recipes/'+name+'.json',{'minecraft:recipe_shapeless':{
+          description:{identifier:'garden:make_'+name},tags:['crafting_table'],
+          ingredients:materials.map(item=>({item})),result:{item:'garden:'+output}}})
+      }
+      craft('seed',['garden:leaf'])
+      craft('leaf',['garden:seed'])
+      craft('tea',['garden:leaf','minecraft:stick'])
+      craft('glazed',['garden:glaze'])
+      if(updated)craft('seed_starter',['minecraft:wheat_seeds'],'seed')
+      put('entities/trader.json',{'minecraft:entity':{description:{identifier:'garden:trader'},
+        components:{'minecraft:trade_table':{table:'trading/garden.json'}}}})
+      put('trading/garden.json',{tiers:[{trades:[{wants:[{item:'minecraft:emerald'}],gives:[{item:'garden:glaze'}]}]}]})
+    }
+    if(i===1)put('items/bowl.json',{'minecraft:item':{description:{identifier:updated?'town:dish':'town:bowl'}}})
+    if(i<2)put('items/cup.json',{'minecraft:item':{description:{identifier:'garden:cup'},components:{'minecraft:max_stack_size':16+i}}})
+    if(i<2)put('recipes/cup.json',{'minecraft:recipe_shapeless':{
+      description:{identifier:i?'town:bowl':'garden:cup'},tags:['crafting_table'],
+      ingredients:[{item:'minecraft:bamboo',count:3}],result:{item:i?'minecraft:bowl':'garden:cup'}}})
+    if(i<2)put('loot_tables/chests/garden.json',{pools:[{rolls:1,entries:[{type:'item',name:i?'minecraft:apple':'minecraft:paper'}]}]})
+    if(i===2){
+      put('textures/item_texture.json',{texture_data:{cup:{textures:'textures/items/Cup'}}})
+      docs.push({source,path:'textures/items/cup.png'})
+    }
+  }
+  docs.push({source:'示例 › ',path:'world_behavior_packs.json',text:JSON.stringify([
+    {pack_id:uuid(0),version:[1,0,0]},{pack_id:uuid(1),version:[1,1,0]}])})
+  return {docs}
+}
+
+async function readGroups(groups,upgrade=false){
+  const files=groups.map(group=>group.map(f=>({
+    path:f.webkitRelativePath||f.name,size:f.size,read:async()=>new Uint8Array(await f.arrayBuffer())
+  })))
+  return collect(files,{compareImages:upgrade})
+}
+let base
+self.onmessage=async({data})=>{
+  try{
+    const withStarts=input=>({...input,reachOptions:data.reachOptions})
+    if(data.action==='upgrade'){
+      const before=snapshot(withStarts(data.demo?sample():await readGroups(data.old,true)),{upgrade:true})
+      const after=snapshot(withStarts(data.demo?sample(true):await readGroups(data.new,true)),{upgrade:true})
+      self.postMessage(compare(before,after))
+    }else if(data.action==='preview'){
+      if(data.reachOptions)base=snapshot(withStarts(base.input))
+      self.postMessage(data.disabled.length?preview(base,data.disabled):base.report)
+    }else{
+      base=snapshot(withStarts(data.demo?sample():await readGroups(data.groups)))
+      self.postMessage(base.report)
+    }
+  }catch(e){self.postMessage({error:'检查中断 · '+e.message})}
+}
+</script>
+<script>'use strict'
+// Edges are AND rules. An item may have several alternative producers.
+// Traverse the remaining bipartite graph without recursion or material × result expansion.
+function markLoops(items,rules,byID){
+  const n=items.length+rules.length
+  const outgoing=Array.from({length:n},()=>[]),back=Array.from({length:n},()=>[])
+  function link(x,y){outgoing[x].push(y);back[y].push(x)}
+  for(const [i,r] of rules.entries()){
+    if(r.status!=='unknown')continue
+    const node=items.length+i
+    for(const id of r.inputs){
+      const item=byID.get(id)
+      if(item.status==='unknown')link(item.index,node)
+    }
+    for(const id of r.outputs){
+      const item=byID.get(id)
+      if(item.status==='unknown'&&!item.reason)link(node,item.index)
+    }
+  }
+  const visited=new Uint8Array(n),order=[],loops=[]
+  for(let root=0;root<n;root++){
+    if(visited[root])continue
+    const work=[root]
+    while(work.length){
+      const v=work.pop()
+      if(v<0){order.push(~v);continue}
+      if(visited[v])continue
+      visited[v]=1
+      work.push(~v)
+      for(const w of outgoing[v])if(!visited[w])work.push(w)
+    }
+  }
+  visited.fill(0)
+  while(order.length){
+    const root=order.pop()
+    if(visited[root])continue
+    const work=[root],group=[]
+    while(work.length){
+      const v=work.pop()
+      if(visited[v])continue
+      visited[v]=1
+      group.push(v)
+      for(const w of back[v])if(!visited[w])work.push(w)
+    }
+    if(group.length<2)continue
+    const loop=[]
+    for(const v of group){
+      const entry=v<items.length?items[v]:rules[v-items.length]
+      entry.status='cycle'
+      entry.loop=loops.length
+      if(v<items.length)loop.push(entry.id)
+    }
+    loops.push(loop.sort())
+  }
+  return loops
+}
+
+function solve(rules,initial){
+  const byID=new Map(),items=[],waiting=new Map()
+  function item(id){
+    if(!byID.has(id)){
+      const entry={index:items.length,id,...initial(id)}
+      byID.set(id,entry)
+      items.push(entry)
+    }
+    return byID.get(id)
+  }
+  for(const [i,r] of rules.entries()){
+    r.status='unknown'
+    for(const id of r.inputs){
+      item(id)
+      if(!waiting.has(id))waiting.set(id,[])
+      waiting.get(id).push(i)
+    }
+    for(const id of r.outputs){
+      const output=item(id)
+      if(!r.conditional&&r.type!=='tag')output.target=true
+    }
+  }
+  // Exhaust recipe-only proofs first so a conditional source cannot hide a direct route.
+  for(const phase of ['route','conditional']){
+    const queue=items.filter(x=>x.status!=='unknown')
+    const left=rules.map(r=>r.inputs.length)
+    function supply(i){
+      const r=rules[i]
+      if(r.status!=='unknown'||(phase==='route'&&r.conditional))return
+      if(r.outputs.every(id=>['missing','duplicate'].includes(byID.get(id).reason)))return
+      r.status=phase
+      for(const id of r.outputs){
+        const out=byID.get(id)
+        if(out.status!=='unknown'||out.reason)continue
+        out.status=phase
+        out.via=i
+        queue.push(out)
+      }
+    }
+    for(const [i,r] of rules.entries())if(!left[i])supply(i)
+    for(let at=0;at<queue.length;at++){
+      for(const i of waiting.get(queue[at].id)||[])if(--left[i]===0)supply(i)
+    }
+  }
+  const loops=markLoops(items,rules,byID)
+  const counts={route:0,conditional:0,cycle:0,unknown:0}
+  for(const entry of items){
+    if(entry.target)counts[entry.status]++
+    if(!entry.reason&&entry.status==='unknown')entry.reason='source'
+    delete entry.index
+  }
+  return {items,counts,loops,rules}
+}
+if(typeof module!=='undefined')module.exports={solve}
+
+'use strict'
+// Try whole plans. Only branch at decisions that the current ledger actually uses.
+// Each queued state owns a fixed target order and overrides for a subset of IDs.
+function compareRoutes(targets,mode,evaluate,combined){
+  const maxPlans=96,maxWork=450000
+  const rank={ready:0,conditional:1,blocked:2,limit:3,unavailable:4}
+  const [first,second]=mode==='batches'?['batchCount','rawUnits']:['rawUnits','batchCount']
+  function compare(x,y){
+    return rank[x.status]-rank[y.status]||(x.rawUnits===null?0:x[first]-y[first]||x[second]-y[second])
+  }
+  const queue=[],seen=new Set(),numbers=new Map()
+  function number(value){
+    if(!numbers.has(value))numbers.set(value,numbers.size)
+    return numbers.get(value)
+  }
+  let truncated=false,work=0,best,baseline,examined=0
+  function enqueue(order,overrides){
+    const key=order.map(number).join(',')+'|'+[...overrides].map(([id,row])=>number(id)+':'+number(row)).sort().join(',')
+    if(seen.has(key))return
+    if(queue.length===maxPlans){truncated=true;return}
+    seen.add(key)
+    queue.push({order,overrides})
+  }
+  enqueue(targets,new Map())
+  if(combined.size)enqueue(targets,combined)
+  // Rotate each target to the front to expose shared outputs, without factorial growth.
+  for(let i=1;i<targets.length;i++)enqueue([...targets.slice(i),...targets.slice(0,i)],new Map())
+  if(targets.length>2)enqueue([...targets].reverse(),new Map())
+  const shortlist=[]
+  function summary(x){
+    const recipes=[...new Set(x.steps.map(s=>s.recipe||s.at))]
+    const steps=x.steps.slice(0,12).map(s=>({...s,needs:s.needs.slice(0,12),produces:s.produces.slice(0,12),
+      returned:s.returned.slice(0,12),stations:s.stations.slice(0,12)}))
+    const partial=x.steps.length>12||x.materials.length>12||x.used.length>12||
+      x.steps.some(s=>s.needs.length>12||s.produces.length>12||s.returned.length>12||s.stations.length>12)
+    return {status:x.status,rawUnits:x.rawUnits,batchCount:x.batchCount,order:x.targets?.map(g=>g.target)||[],
+      recipes:recipes.slice(0,12),materials:x.materials.slice(0,12),used:x.used.slice(0,12),steps,partial}
+  }
+  for(const {order,overrides} of queue){
+    if(work>=maxWork){truncated=true;break}
+    const branched=new Set()
+    function branch(id,selected,others){
+      if(queue.length===maxPlans&&truncated||overrides.has(id)||branched.has(id))return
+      branched.add(id)
+      for(const row of others){
+        if(row===selected)continue
+        enqueue(order,new Map(overrides).set(id,row))
+        if(queue.length===maxPlans&&truncated)break
+      }
+    }
+    const x=evaluate(order,overrides,branch,n=>{work+=n})
+    examined++
+    if(x.status==='limit')truncated=true
+    if(!best){best=x;baseline=summary(x)}
+    else if(compare(x,best)<0)best=x
+    if(x.rawUnits===null)continue
+    const brief=summary(x)
+    // Ignore cosmetic reorderings with the same routes and bill of materials.
+    const key=[x.status,x.rawUnits,x.batchCount,...brief.recipes.map(number).sort(),'/',
+      ...brief.materials.map(y=>number(y.id)+':'+y.count).sort(),'/',
+      ...brief.used.map(y=>number(y.id)+':'+y.count).sort()].join(',')
+    if(shortlist.some(row=>row.key===key))continue
+    shortlist.push({key,brief})
+    shortlist.sort((a,b)=>compare(a.brief,b.brief))
+    if(shortlist.length>4)shortlist.pop()
+  }
+  best.optimization={mode,examined,truncated,baseline,alternatives:shortlist.slice(1).map(x=>x.brief)}
+  return best
+}
+if(typeof module!=='undefined')module.exports={compareRoutes}
+
+'use strict'
+// Pure planning over an existing report, shared by the CLI and offline page.
+const batchPlanner=(()=>{
+  const idRE=/^[a-z0-9_.-]+:[a-z0-9_./-]+(?::-?\d+)?$/i
+  const isID=id=>typeof id==='string'&&id.length<=256&&idRE.test(id)
+  const valid=n=>Number.isSafeInteger(n)&&n>0&&n<=1000000
+  const limit=Symbol('planning limit')
+  const batchesFor=(n,amount)=>Number((BigInt(n)+BigInt(amount)-1n)/BigInt(amount))
+  function safe(n){
+    if(!Number.isSafeInteger(n)||n<0)throw limit
+    return n
+  }
+  const add=(m,id,n)=>m.set(id,safe((m.get(id)||0)+n))
+  const list=m=>[...m].filter(([,count])=>count).map(([id,count])=>({id,count}))
+  function take(m,id,requested){
+    const have=m.get(id)||0,taken=Math.min(have,requested)
+    if(taken)m.set(id,have-taken)
+    return taken
+  }
+  function parseStock(text){
+    if(!text.trim())return []
+    return text.split(/[,，、\n]/).map(part=>{
+      const match=/^([^=]+)=(\d+)$/.exec(part.trim().replace(/\s*=\s*/g,'='))
+      if(!match)throw Error('库存请写成 demo:seed=3，多种材料用逗号分隔。')
+      return {id:match[1],count:Number(match[2])}
+    })
+  }
+  function requestOf(options){
+    const {stock=[],budget=null}=options
+    if(options.targets!==undefined&&['target','count','recipe'].some(k=>Object.hasOwn(options,k)))
+      throw Error('请只传一份目标清单。')
+    const rows=options.targets===undefined?[options]:options.targets
+    if(!Array.isArray(rows)||!rows.length||rows.length>16)throw Error('一次支持 1 至 16 个生产目标。')
+    const ids=new Set(),targets=[]
+    for(const row of rows){
+      const {target,count=1,recipe=''}=row||{}
+      if(!isID(target))throw Error('请填写完整的目标物品 ID。')
+      if(ids.has(target))throw Error('目标重复，请合并 '+target+' 的数量。')
+      if(!valid(count))throw Error('新做数量须为 1 至 1000000 的整数。')
+      if(typeof recipe!=='string')throw Error('请选择目标配方。')
+      ids.add(target)
+      targets.push({target,count,recipe})
+    }
+    const {optimize=targets.length>1?'materials':'default'}=options
+    if(!['default','materials','batches'].includes(optimize))throw Error('路线策略可选 default、materials 或 batches。')
+    if(budget!==null&&(!Number.isSafeInteger(budget)||budget<=0))throw Error('材料预算须为正整数。')
+    if(!Array.isArray(stock)||stock.length>256)throw Error('库存最多支持 256 项。')
+    const seen=new Set()
+    for(const row of stock){
+      if(!isID(row?.id)||!valid(row.count)||seen.has(row.id))throw Error('请核对库存 ID 和数量，每项填写一次，数量限 1 至 1000000。')
+      seen.add(row.id)
+    }
+    return {...(targets.length===1?targets[0]:{targets}),stock,budget,optimize}
+  }
+  function unavailable(reason,status='unavailable'){
+    return {status,reason,materials:[],used:[],surplus:[],missing:[],conditions:[],steps:[],rawUnits:null,batchCount:null}
+  }
+  function calculate(report,request){
+    const graph=report.reachability
+    const items=new Map(graph.items.map(x=>[x.id,x]))
+    // Inventory can establish a route through an unsolved loop or a tag. Mark those
+    // item types only for provenance, then debit the actual units in the ledger below.
+    if(request.stock.length){
+      const stocked=new Set(request.stock.map(x=>x.id))
+      const solveRoutes=typeof module==='undefined'?solve:require('./routes').solve
+      const trial=solveRoutes(graph.rules.map(({inputs,outputs,type,conditional})=>({inputs,outputs,type,conditional})),id=>{
+        const x=items.get(id)
+        if(stocked.has(id)||x.reason==='manual'||x.reason==='common')return {status:'route'}
+        if(['tag','missing','duplicate','egg'].includes(x.reason))return {status:'unknown',reason:x.reason}
+        return {status:'unknown'}
+      })
+      for(const item of trial.items){
+        if(item.via!==undefined&&items.get(item.id).via===undefined)items.set(item.id,item)
+      }
+    }
+    const recipes=new Map(),members=new Map()
+    for(const row of graph.rules)if(row.type==='tag'){
+      const tag=row.outputs[0]
+      if(!members.has(tag))members.set(tag,[])
+      members.get(tag).push(row.inputs[0])
+    }
+    for(const rule of graph.rules)if(rule.batch!==undefined&&!rule.conditional){
+      for(const id of rule.outputs){
+        if(!recipes.has(id))recipes.set(id,[])
+        recipes.get(id).push(rule)
+      }
+    }
+    const targets=request.targets||[request],pins=new Map(),defaults=new Map()
+    for(const {target,recipe} of targets){
+      const rows=recipes.get(target)||[]
+      const pin=recipe&&rows.find(x=>x.recipe===recipe)
+      if(!rows.length||(recipe&&!pin))return {...unavailable(recipe?'recipe':'target'),target}
+      if(pin)pins.set(target,pin)
+    }
+    const rank={route:0,conditional:1,unknown:2,cycle:3}
+    function preferred(id){
+      if(!defaults.has(id))defaults.set(id,select(id,recipes.get(id)||[]))
+      return defaults.get(id)
+    }
+    function select(id,rows){
+      const chosen=graph.rules[items.get(id)?.via]
+      if(chosen&&rows.includes(chosen)&&chosen.batch)return chosen
+      return rows.reduce((best,x)=>!best||(!best.batch&&x.batch)||
+        (!!best.batch===!!x.batch&&rank[x.status]<rank[best.status])?x:best,null)
+    }
+    const context={graph,items,recipes,members,pins,preferred,request}
+    function evaluate(order,choices,branch,charge){
+      try{return simulate(context,order,choices,branch,charge)}
+      catch(e){if(e===limit)return unavailable('capacity','limit');throw e}
+    }
+    if(request.optimize==='default')return evaluate(targets,new Map(),()=>{},()=>{})
+    const search=typeof module==='undefined'?compareRoutes:require('./optimize').compareRoutes
+    return search(targets,request.optimize,evaluate,directChoices(context,targets))
+  }
+  // A wide order can use up the queue on single substitutions. Try improving
+  // all direct recipes together as well. This estimate never sets the total:
+  // inventory, byproducts and the selected order are replayed by simulate.
+  function directChoices({request,recipes,pins,items,preferred},targets){
+    const combined=new Map()
+    if(targets.length<2)return combined
+    const byBatch=request.optimize==='batches'
+    for(const {target,count} of targets){
+      const rows=recipes.get(target)
+      if(pins.has(target)||rows.length<2)continue
+      let best
+      for(const row of rows){
+        if(row.batch?.outputs.length!==1)continue
+        const {inputs,outputs}=row.batch
+        if(!inputs.every(x=>x.id!==target&&['common','manual'].includes(items.get(x.id)?.reason)))continue
+        const batches=batchesFor(count,outputs[0].count)
+        const units=inputs.reduce((sum,x)=>sum+x.count,0)*batches
+        if(!Number.isSafeInteger(units))continue
+        const first=byBatch?batches:units,second=byBatch?units:batches
+        if(!best||first<best.first||(first===best.first&&second<best.second))best={first,second,row}
+      }
+      if(best&&best.row!==preferred(target))combined.set(target,best.row)
+    }
+    return combined
+  }
+  // Move a repeated recipe forward only if no intervening step produced one of
+  // its inputs. Keep original indexes even after moves, making the check conservative.
+  function groupSteps(steps,producers){
+    const result=[],previous=new Map(),lastOutput=new Map()
+    function fits(a,b){
+      return a.every((x,i)=>Number.isSafeInteger(x.count+b[i].count))
+    }
+    function join(a,b){
+      for(const [i,x] of a.entries())x.count+=b[i].count
+    }
+    for(const [i,step] of steps.entries()){
+      const producer=producers.get(step),prev=previous.get(producer)
+      const merge=prev&&!step.needs.some(x=>lastOutput.get(x.id)>prev.index)&&
+        fits(prev.step.needs,step.needs)&&fits(prev.step.produces,step.produces)
+      if(merge){
+        join(prev.step.needs,step.needs)
+        join(prev.step.produces,step.produces)
+        prev.step.batches+=step.batches
+      }else{
+        result.push(step)
+        if(!step.returned.length&&!producer.conditional&&!producer.inputs.some(x=>x.startsWith('#')))
+          previous.set(producer,{step,index:i})
+      }
+      for(const row of step.produces)lastOutput.set(row.id,i)
+    }
+    return result
+  }
+  function simulate(context,order,choices,branch,charge){
+    const {graph,items,recipes,members,pins,preferred,request:{stock,budget}}=context
+    const initial=new Map(stock.map(x=>[x.id,x.count])),used=new Map(),left=new Map(),materials=new Map()
+    // fresh is the subset of left eligible for new deliveries. Returned tools
+    // and coproducts of a different pinned recipe may still be used as inputs.
+    const fresh=new Map(),targets=[]
+    const steps=[],producers=new Map(),gaps=new Map(),conditions=new Map(),active=new Set()
+    let batchCount=0,work=0
+    function gap(id,n,reason){
+      const row=gaps.get(id)
+      if(row)row.count=safe(row.count+n)
+      else gaps.set(id,{id,count:n,reason})
+    }
+    let visits=0
+    function tick(count){
+      charge(count)
+      visits+=count
+      if(visits>180000)throw limit
+    }
+    function tagChoice(id,needed){
+      if(!id.startsWith('#'))return id
+      if(choices.has(id))return choices.get(id)
+      const member=pickMember(id,needed)
+      branch(id,member,members.get(id)||[])
+      return member
+    }
+    function pickMember(id,needed){
+      for(const x of members.get(id)||[]){
+        tick(1)
+        if((left.get(x)||0)+(initial.get(x)||0)>=needed)return x
+      }
+      const tag=graph.rules[items.get(id)?.via]
+      return tag?.type==='tag'?tag.inputs[0]:id
+    }
+    function route(id,root){
+      if(pins.has(id))return pins.get(id)
+      const selected=choices.get(id)||(!root&&graph.rules[items.get(id)?.via])||preferred(id)
+      const other=recipes.get(id)
+      if(other)branch(id,selected,other)
+      return selected
+    }
+    const eligibleTarget=item=>item&&!['missing','duplicate','tag','egg'].includes(item.reason)
+    function eligible(id,row){
+      return !row.conditional&&(!pins.has(id)||pins.get(id)===row)
+    }
+    function expand(row,id,n,job){
+      if(!row.batch){gap(id,n,'quantity');return}
+      tick(row.batch.inputs.length+row.batch.outputs.length)
+      const inputs=new Map(),outputs=new Map(row.batch.outputs.map(x=>[x.id,x.count]))
+      const amount=outputs.get(id)
+      const batches=batchesFor(n,amount)
+      for(const part of row.batch.inputs)add(inputs,tagChoice(part.id,part.count*batches),part.count)
+      if(inputs.has(id)){gap(id,n,'self');return}
+      const needs=new Map(),made=new Map(),returned=[]
+      // Only explicit same-ID outputs are available again after each batch.
+      for(const [part,q] of inputs){
+        const reused=Math.min(q,outputs.get(part)||0)
+        if(reused)returned.push({id:part,count:reused})
+        needs.set(part,safe(q+(q-reused)*(batches-1)))
+      }
+      for(const [part,q] of outputs){
+        const reused=Math.min(q,inputs.get(part)||0)
+        made.set(part,safe(q+(q-reused)*(batches-1)))
+      }
+      const step={recipe:row.recipe||'',at:row.at,type:row.type,stations:row.stations||[],
+        batches,needs:list(needs),produces:list(made),returned}
+      active.add(id)
+      const refunds=new Map(returned.map(x=>[x.id,x.count])),retained=new Map()
+      tasks.push({step,id,n,row,refunds,retained,demand:job})
+      // Prefer steps whose explicit coproduct can meet another input in this batch.
+      const first=[],rest=[]
+      for(const part of step.needs){
+        const out=(pins.get(part.id)||choices.get(part.id)||graph.rules[items.get(part.id)?.via])?.outputs||[]
+        tick(out.length)
+        const useful=out.some(other=>other!==part.id&&needs.has(other))
+        if(useful)first.push(part)
+        else rest.push(part)
+      }
+      const order=first.concat(rest)
+      for(let i=order.length-1;i>=0;i--){
+        const part=order[i]
+        tasks.push({id:part.id,n:part.count,refund:refunds.get(part.id)||0,retained})
+      }
+    }
+    // Returned units retain credit only if the tool we used was newly made.
+    function returnCredit(job,amount){
+      if(!job.refund||!amount)return
+      const credit=Math.min(job.refund,amount)
+      add(job.retained,job.id,credit)
+      job.refund-=credit
+    }
+    const tasks=order.map(root=>({id:root.target,n:root.count,root})).reverse()
+    while(tasks.length){
+      charge(1)
+      if(++work>60000)throw limit
+      const job=tasks.pop(),{id,step}=job
+      let n=job.n
+      if(step){
+        if(steps.length>=5000)throw limit
+        for(const part of step.produces){
+          add(left,part.id,part.count)
+          const made=part.count-(job.refunds.get(part.id)||0)-(part.id===id?n:0)
+          const credit=eligible(part.id,job.row)?made:0
+          add(fresh,part.id,credit+(job.retained.get(part.id)||0))
+        }
+        if(take(left,id,n)!==n)throw limit
+        if(eligible(id,job.row))returnCredit(job.demand,n)
+        batchCount=safe(batchCount+step.batches)
+        if(order.length>1)producers.set(step,job.row)
+        steps.push(step)
+        active.delete(id)
+        continue
+      }
+      const item=items.get(id)
+      if(job.root){
+        const shared=eligibleTarget(item)?take(fresh,id,n):0
+        if(take(left,id,shared)!==shared)throw limit
+        n-=shared
+        targets.push({target:id,count:job.n,shared,recipe:''})
+        if(!n)continue
+      }else{
+        n-=take(left,id,n)
+        const spent=Math.max(0,(fresh.get(id)||0)-(left.get(id)||0))
+        take(fresh,id,spent)
+        returnCredit(job,spent)
+        const fromStock=take(initial,id,n)
+        if(fromStock)add(used,id,fromStock)
+        n-=fromStock
+        if(!n)continue
+      }
+      if(active.has(id)){gap(id,n,'cycle');continue}
+      if(!eligibleTarget(item)){
+        gap(id,n,item?.reason||'missing');continue
+      }
+      if(job.root){
+        const root=route(id,true)
+        targets.at(-1).recipe=root.recipe
+        expand(root,id,n,job)
+        continue
+      }
+      if(item.reason==='common'&&!pins.has(id)&&!choices.has(id))branch(id,null,recipes.get(id)||[])
+      if((item.reason==='common'&&!pins.has(id)&&!choices.has(id))||item.reason==='manual'){add(materials,id,n);continue}
+      const via=route(id,false)
+      if(via?.conditional){
+        if(!conditions.has(via))conditions.set(via,{id,type:via.type,at:via.at,source:via.source})
+        if(!via.batch){gap(id,n,via.type);continue}
+      }
+      if(!via||item.status==='cycle'){gap(id,n,item.status==='cycle'?'cycle':item.reason||'source');continue}
+      expand(via,id,n,job)
+    }
+    const missing=[...gaps.values()]
+    const rawUnits=missing.length?null:[...materials.values()].reduce((s,q)=>safe(s+q),0)
+    const status=missing.length?'blocked':conditions.size?'conditional':'ready'
+    const operations=order.length>1?groupSteps(steps,producers):steps
+    return {status,targets,...(targets.length===1?{recipe:targets[0].recipe}:{}),materials:list(materials),used:list(used),surplus:list(left),missing,
+      conditions:[...conditions.values()],steps:operations,batchCount,rawUnits,overBudget:rawUnits!==null&&budget!==null&&rawUnits>budget}
+  }
+  function planReport(report,options){
+    const request=requestOf(options)
+    const run=r=>calculate(r,request)
+    const result={request,current:run(report.after||report)}
+    if(report.before){
+      result.before=run(report.before)
+      const a=result.before,b=result.current
+      if(a.rawUnits!==null&&b.rawUnits!==null){
+        const changes=new Map()
+        for(const x of a.materials)changes.set(x.id,-x.count)
+        for(const x of b.materials)changes.set(x.id,(changes.get(x.id)||0)+x.count)
+        result.delta={rawUnits:b.rawUnits-a.rawUnits,batches:b.batchCount-a.batchCount,materials:list(changes)}
+      }
+    }
+    return result
+  }
+  return {planReport,parseStock}
+})()
+if(typeof module!=='undefined')module.exports=batchPlanner
+
+'use strict'
+const groupsOfChanges={
+  added:'新增发现',routes:'配方可达性变化',lost:'未再识别的定义与贴图',retained:'仍有来源的定义与贴图',
+  introduced:'新增定义与贴图',modified:'同一 ID 的定义有变',files:'有变化的文件',unchecked:'内容未核实的文件',
+  detached:'随整包移出的发现',gone:'其他不再出现的发现'
+}
+const statusLabels={onlyBefore:'仅旧版',onlyAfter:'仅新版',uncertain:'无法配对，请核对 UUID 与包类型',
+  same:'同版本',upgrade:'升级',downgrade:'降级',different:'版本标记不同',unknown:'版本待核对'}
+function describePair(r,p){
+  const rows=(side,caption)=>p[side].map(i=>{
+    const pack=r[side].packs[i-1]
+    return caption+' ['+i+'] '+pack.name+' '+(pack.version||'?')+' · '+pack.types.join('/')+' · '+pack.source+pack.root+'manifest.json'
+  })
+  const lines=[p.uuid,...rows('before','旧'),...rows('after','新')]
+  if(p.status!=='matched')return [statusLabels[p.status],...lines]
+  const old=r.before.packs[p.before[0]-1],next=r.after.packs[p.after[0]-1]
+  const status=p.sameVersionChanged?'版本号未变，内容有变':statusLabels[p.version]
+  const summary=next.name+' · '+status+' · '+(old.version||'?')+' → '+(next.version||'?')+
+    ' · 变化 '+p.files+(p.unchecked?' · 未核实 '+p.unchecked:'')
+  return [summary,...lines,...p.dependencies.added.map(s=>'+ 依赖 '+s),...p.dependencies.removed.map(s=>'− 依赖 '+s)]
+}
+function describeChange(x){
+  if(x.from)return [x.id+' · '+routeLabels[x.from]+' → '+routeLabels[x.to]]
+  if(x.code)return [x.code+' · '+x.title,...x.where,x.fix]
+  if(x.path){
+    const label={modified:'修改',added:'新增',removed:'移出',unchecked:'未核实'}[x.change]
+    return [label+' · '+x.name+' · '+x.path,x.uuid]
+  }
+  return [x.kind+' · '+x.id,...(x.before||[]).map(s=>'原来源  '+s),...x.where.map(s=>'现来源  '+s),
+    ...(x.users||[]).map(s=>'仍在引用  '+s)]
+}
+const routeLabels={route:'有材料路径',conditional:'依赖条件',cycle:'循环待解',unknown:'起点待查',none:'未列为配方产出'}
+const sourceLabels={egg:'可能由实体注册的刷怪蛋，需在游戏内确认',common:'假设常用原版材料可得',manual:'手动指定为已有材料',tag:'未找到支持的物品标签成员',
+  missing:'未识别到行为包物品或方块定义',duplicate:'多份定义，需核对实际来源',source:'还没找到可用起点'}
+const typeLabels={shaped:'有序合成',shapeless:'无序合成',furnace:'熔炉加工',smithing_transform:'锻造转化',trade:'交易',loot:'掉落',tag:'物品标签'}
+function routeSummary(r){
+  const c=r.counts
+  return Object.keys(c).map(k=>routeLabels[k]+' '+c[k]).join(' · ')
+}
+const routeCaution='只追踪材料种类。原版起点是假设，掉落和交易还要核对触发条件。未验证数量、工作台、解锁、脚本和世界生成。'
+function routeView(r){
+  const items=new Map(r.items.map(x=>[x.id,x])),producers=new Map(),clues=new Map()
+  const targets=r.items.filter(x=>x.target),recipes=r.rules.filter(x=>!x.conditional&&x.type!=='tag')
+  function push(m,id,x){
+    if(!m.has(id))m.set(id,[])
+    m.get(id).push(x)
+  }
+  for(const h of r.hints)push(clues,h.id,h)
+  for(const row of r.rules)for(const id of row.outputs)push(producers,id,row)
+  function explain(id,selected){
+    const queue=[id],seen=new Set(),lines=[],loops=new Set()
+    for(let i=0;i<queue.length&&lines.length<70;i++){
+      const current=queue[i],node=items.get(current)
+      if(!node||seen.has(current))continue
+      seen.add(current)
+      const override=i===0?selected:null
+      if(node.reason&&(!override||['missing','duplicate'].includes(node.reason)))lines.push(current+' · '+sourceLabels[node.reason])
+      if(node.loop!=null&&!loops.has(node.loop)){
+        loops.add(node.loop)
+        const members=r.loops[node.loop]
+        lines.push('循环涉及 '+members.slice(0,10).join('、')+(members.length>10?' 等 '+members.length+' 项':'')+'。请核对第一份材料的来源。')
+      }
+      const choices=producers.get(current)||[]
+      const proof=override||r.rules[node.via]
+      const show=proof?[proof]:node.reason&&node.reason!=='source'?[]:choices.slice(0,4)
+      for(const row of show){
+        const amount=row.inputs.length
+        const inputs=amount?row.inputs.slice(0,15).join(' + ')+(amount>15?' …':''):typeLabels[row.type]
+        lines.push(current+' ← '+inputs+'　· '+typeLabels[row.type]+(row.recipe?' '+row.recipe:''))
+        lines.push(row.at)
+        if(row.source)lines.push('触发线索  '+row.source.join(' → '))
+        for(const x of row.inputs.slice(0,15))queue.push(x)
+      }
+      if(choices.length>show.length)lines.push(current+' 另有 '+(choices.length-show.length)+' 条候选，详见逐张配方或 JSON。')
+      const hints=clues.get(current)||[]
+      for(const h of hints.slice(0,2))lines.push('未找到触发来源 · '+typeLabels[h.type]+' · '+h.at)
+    }
+    if(lines.length>=70)lines.push('仅展示部分步骤，请结合 JSON 核对其余材料。')
+    return lines
+  }
+  return {targets,recipes,producers,clues,explain}
+}
+const planStatuses={ready:'已列出备料',conditional:'依赖条件',blocked:'仍缺来源或数量',limit:'超过核算上限',unavailable:'未找到目标配方'}
+const planReasons={...sourceLabels,cycle:'循环缺少起点',quantity:'无法确认单批数量',trade:'交易价格或数量未定',
+  loot:'掉落次数与产量不确定',self:'目标本身也是原料，需另核起始数量',capacity:'数量或工序超过安全上限',recipe:'未找到所选配方',target:'目标未列为可制作的产出'}
+const planCaution='按外部备料件数或加工批数比较，未计稀有度，也不保证全局最优。只复用明确返还的同 ID 物品。燃料、耐久、脚本与实际加载顺序未计入。'
+function amounts(rows,signed=false){
+  return rows.map(x=>x.id+' × '+(signed&&x.count>0?'+':'')+x.count).join('、')||'无'
+}
+function planSummary(x){
+  return planStatuses[x.status]+(x.rawUnits===null?'':' · 需备 '+x.rawUnits+' 件 · '+x.batchCount+' 批')+
+    (x.overBudget?' · 超出材料预算':'')
+}
+function demandText(request){
+  return (request.targets||[request]).map(x=>x.target+' × '+x.count).join('、')
+}
+function deliveryLines(x){
+  if(x.rawUnits===null||x.targets.length<2)return []
+  return x.targets.map(t=>t.target+' × '+t.count+(t.shared?' · 共用产出 '+t.shared:'')+
+    (t.count>t.shared?' · 配方 '+(t.recipe||'未命名配方'):''))
+}
+function routeComparison(x){
+  const search=x.optimization
+  if(!search)return null
+  const base=search.baseline
+  const mode=search.mode==='materials'?'优先省材料':'优先少做几批'
+  const summary=mode+' · 核算 '+search.examined+' 个方案'
+  const differences=[]
+  if(base.rawUnits!==null&&x.rawUnits!==null){
+    const units=base.rawUnits-x.rawUnits,batches=base.batchCount-x.batchCount
+    if(units)differences.push((units>0?'少备 ':'多备 ')+Math.abs(units)+' 件')
+    if(batches)differences.push((batches>0?'少做 ':'多做 ')+Math.abs(batches)+' 批')
+  }
+  const change=differences.length?'本方案'+differences.join('，')+'。':x.rawUnits!==null&&base.rawUnits!==null?'件数和批数与默认路线相同。':''
+  const baseline=change?change+' 默认路线需备 '+base.rawUnits+' 件，共 '+base.batchCount+' 批。':'默认路线 · '+planSummary(base)
+  const alternatives=search.alternatives.map(alt=>[
+    planSummary(alt),'备料　'+amounts(alt.materials),...(alt.used.length?['库存　'+amounts(alt.used)]:[]),
+    '配方　'+alt.recipes.join('、'),
+    ...(alt.order.length>1?['目标顺序　'+alt.order.join(' → ')]:[]),
+    ...(alt.partial?['备选仅列各项前 12 条，请核对完整配方。']:[])
+  ])
+  return {summary,baseline,alternatives,caution:search.truncated?'达到搜索或数量上限，仅比较了部分路线。':''}
+}
+function describeStep(s){
+  return [(s.recipe||typeLabels[s.type]||'配方')+' · '+s.batches+' 批',
+    amounts(s.needs)+' → '+amounts(s.produces),
+    ...(s.returned?.length?['每批复用 '+amounts(s.returned)]:[]),
+    (s.stations?.length?s.stations.join(' / ')+' · ':'')+s.at]
+}
+function auditDescription(hit){
+  if(hit.seed)return ['疑似净增 · '+amounts(hit.gain),'起始需要 '+amounts(hit.seed),...hit.steps.flatMap(describeStep)]
+  return ['同产量用料差异 · '+amounts([hit.output]),'用料较多',...describeStep(hit.higher),'用料较少',...describeStep(hit.lower)]
+}
+if(typeof module!=='undefined')module.exports={groupsOfChanges,describePair,describeChange,routeLabels,routeSummary,routeView,routeCaution,
+  planSummary,planReasons,planCaution,amounts,describeStep,auditDescription,demandText,deliveryLines,routeComparison}
+
+'use strict'
+const $=id=>document.getElementById(id)
+const label={error:'错误',warn:'需核对',note:'提示'}
+const depState={native:'脚本模块，未验证运行环境',matched:'版本一致',mismatch:'版本不同',missing:'本次未找到',ambiguous:'多个候选包',self:'指向自身',unknown:'版本待核对'}
+const element=(tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e}
+let groups=[],report,worker,limit=50,payload,upgrading=false
+const sides={old:[],new:[]}
+function render(){
+  if(!report)return
+  const q=$('query').value.trim().toLowerCase(),level=$('level').value,topic=$('topic').value
+  const packs=q?report.packs.filter(p=>p.name.toLowerCase().includes(q)||p.uuid.includes(q)):[]
+  const rank={error:0,warn:1,note:2}
+  const results=report.issues.filter(x=>(!level||level===x.level)&&(!topic||topic===x.topic)&&
+    (!q||JSON.stringify(x).toLowerCase().includes(q)||packs.some(p=>x.where.some(s=>s.startsWith(p.source+p.root)))))
+    .sort((a,b)=>rank[a.level]-rank[b.level])
+  for(const btn of $('stats').children)btn.setAttribute('aria-pressed',String(btn.dataset.level===(level||'all')))
+  const groups=new Map()
+  for(const row of results){
+    const key=['EXTERNAL','RECIPE_LAYOUT','GROUP','ANIMATION_ALIAS'].includes(row.code)?row.code+'|'+row.title:row
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push(row)
+  }
+  const cards=[...groups.values()].flatMap(rows=>rows.length<4?rows.map(row=>[row]):[rows])
+  $('matched').textContent=results.length+' 项'+(cards.length===results.length?'':' · 合并为 '+cards.length+' 组')+(report.truncated?'（仅在已列出项中筛选）':'')
+  $('list').replaceChildren()
+  for(const rows of cards.slice(0,limit)){
+    const x=rows[0]
+    const a=document.createElement('article')
+    a.append(element('span',label[x.level]+' · '+x.code,x.level),element('strong',x.title))
+    function showRow(parent,item){
+      for(const loc of item.where.slice(0,12))parent.append(element('code',loc))
+      if(item.where.length>12)parent.append(element('code','共 '+item.where.length+' 个位置，其余见 JSON'))
+      parent.append(element('p',item.fix))
+    }
+    if(rows.length===1)showRow(a,x)
+    else{
+      const panel=element('details','','sameIssue')
+      panel.append(element('summary',rows.length+' 处 · 展开核对路径'))
+      panel.ontoggle=()=>{
+        if(!panel.open||panel.childElementCount>1)return
+        for(const row of rows)showRow(panel,row)
+      }
+      a.append(panel)
+    }
+    $('list').append(a)
+  }
+  if(!results.length){
+    const counts=report.reachability.counts
+    const text=report.total?'没有匹配的结果。':report.production.gains.length||report.production.costs.length?
+      '常规检查未发现异常。请展开生产计划与材料成本，核对配方用量与净增线索。':!report.packs.length?'全部包已临时停用。请检查上方的定义变化和存档风险。':
+      counts.unknown||counts.cycle||counts.conditional||report.reachability.incomplete?'常规检查未发现异常。请展开上方的配方可达性，核对起点、条件和分析范围。':
+      '本轮规则未发现异常。仍建议在独立测试世界中验证。'
+    $('list').append(element('div',text,'blank'))
+  }
+  $('more').hidden=cards.length<=limit
+}
+function showPack(p){
+  const card=element('section','')
+  card.append(element('strong',p.name+'  '+(p.version||'版本未知')+' · '+p.types.join(' / ')),
+    element('code',p.source+p.root+'manifest.json · '+p.uuid))
+  for(const dep of p.dependencies){
+    const want=dep.version||'未注明版本'
+    const actual=dep.actual?'　实际 '+dep.actual:''
+    card.append(element('p','↳ '+(dep.module_name||dep.name||dep.uuid)+'　声明 '+want+actual+'　· '+depState[dep.status]))
+  }
+  return card
+}
+function showWorld(w){
+  const card=element('section','')
+  const type=w.kind==='behavior'?'行为包':'资源包'
+  const states={...depState,wrongType:'类型不符',invalid:'条目格式不正确'}
+  const matched=w.entries.filter(e=>e.status==='matched').length
+  const summary=w.invalid?'格式不正确':w.entries.length?'匹配 '+matched+' / '+w.entries.length:'空清单'
+  card.append(element('strong',type+'清单 · '+summary),element('code',w.source))
+  for(const e of w.entries.slice(0,100)){
+    const wanted=e.version?'　清单 '+e.version:''
+    const actual=e.actual?'　所选 '+e.actual:''
+    const title=e.name||e.uuid||'未知条目'
+    card.append(element('p',title+wanted+actual+' · '+states[e.status],e.status==='matched'?'':'mismatch'))
+  }
+  if(w.entries.length>100)card.append(element('p','其余条目请看导出的 JSON 清单。'))
+  return card
+}
+function resetFilters(){
+  limit=50
+  for(const id of ['query','level','topic'])$(id).value=''
+}
+function show(r,demo=false){
+  report=r;resetFilters()
+  const c=r.coverage
+  $('results').hidden=false
+  $('status').textContent=(demo?'示例报告 · 虚构模组　':'')+r.packs.length+' 个包 · '+r.files+' 个文件 · '+r.json+' 个 JSON 已解析'+
+    (c.readErrors||c.invalid||c.unassigned?'　部分文件未分析':'')+(r.truncated?'　仅列 2000 项，优先保留错误和警告，请分批检查。':'')
+  $('details').open=false
+  $('summary').textContent='检查范围与依赖 · '+r.packs.length+' 个包'+(r.worldLists.length?' · '+r.worldLists.length+' 份世界清单':'')
+  $('worlds').replaceChildren(...r.worldLists.map(showWorld))
+  $('coverage').textContent='标准 JSON '+c.strict+'，宽松解析 '+c.relaxed+'，解析失败 '+c.invalid+'，未归包 '+c.unassigned+'，读取异常 '+c.readErrors+
+    '。贴图 '+c.images+'，已计算内容摘要 '+c.compared+'，语言文件 '+c.languages+'，材质文件 '+c.materials+'，脚本入口 '+c.scriptEntries+'。'+
+    '未读取正文的脚本 '+c.scripts+'，其他文件 '+c.other+'。'
+  $('coverage').append(element('p','附着物 '+c.attachables+' 份，渲染控制器 '+c.renderControllers+' 个。'))
+  if(c.vanilla.length){
+    const info=element('details','','vanilla')
+    info.append(element('summary','原版样例中有同名资源 · '+c.vanilla.reduce((n,x)=>n+x.count,0)+' 处引用'))
+    info.append(element('p','按有限的原版名称清单识别。请核对实际游戏版本和覆盖顺序。'))
+    for(const x of c.vanilla)info.append(element('code',x.type+' · '+x.id+' × '+x.count+'　例如 '+x.example))
+    $('coverage').append(info)
+  }
+  if(c.relaxedFiles.length){
+    const info=element('details','')
+    info.append(element('summary','使用宽松解析的文件 · '+c.relaxed))
+    for(const path of c.relaxedFiles.slice(0,100))info.append(element('code',path))
+    if(c.relaxed>100)info.append(element('p','其余路径见导出报告。'))
+    $('coverage').append(info)
+  }
+  $('packs').replaceChildren(...r.packs.map(showPack))
+  $('stats').replaceChildren()
+  for(const [k,l] of Object.entries({all:'发现总数',...label})){
+    const box=element('button',l)
+    box.dataset.level=k
+    box.append(element('b',k==='all'?r.total:r.counts[k],k))
+    box.onclick=()=>{if(k==='all')resetFilters();else $('level').value=k;limit=50;render()}
+    $('stats').append(box)
+  }
+  render()
+}
+function addSection(id,title,rows,format,open=false){
+  const section=element('details','')
+  section.id=id
+  section.open=open
+  section.append(element('summary',title))
+  let index=0
+  const more=element('button','查看更多')
+  function batch(){
+    more.remove()
+    const end=Math.min(index+30,rows.length)
+    for(;index<end;index++){
+      const card=element('section','')
+      const [head,...lines]=format(rows[index])
+      card.append(element('strong',head))
+      for(const text of lines.slice(0,20))card.append(element('code',text))
+      if(lines.length>20)card.append(element('code','其余位置见导出报告'))
+      section.append(card)
+    }
+    if(index<rows.length)section.append(more)
+  }
+  more.onclick=batch
+  batch()
+  $('impact').append(section)
+}
+function showImpact(r){
+  const changes=r.changes,c=changes.counts,upgrade=r.kind==='upgrade',panel=$('impact')
+  panel.hidden=false
+  const pending=r.before.truncated||r.after.truncated||changes.truncated
+  const caption=upgrade?'升级差异':'预演停用 '+r.disabled.length+' 个包'
+  panel.append(element('h2',caption+(c.routes?' · '+c.routes+' 项配方可达性变化':'')+' · 新增 '+c.added+' 项发现'),
+    element('p',(upgrade?'旧版 '+r.before.packs.length+' 个包 → 新版 '+r.after.packs.length+' 个包。':'')+'发现总数 '+r.before.total+' → '+r.after.total+'，其中延续 '+changes.unchanged+' 项。未再识别的定义与贴图 '+c.lost+' 项。'),
+    element('p',r.caution))
+  if(r.incomplete)panel.append(element('p',pending?'明细已截断，差异可能不全，请分批检查。':
+    upgrade?'部分内容未核实。请检查两侧的输入、文件读取情况与配对结果。':'部分内容未核实。请检查输入和文件读取情况。','warn'))
+  if(r.pairs)addSection('pairs','包版本与依赖 · '+r.pairs.length,r.pairs,p=>describePair(r,p),r.pairs.length<=6)
+  for(const [key,label] of Object.entries(groupsOfChanges)){
+    if(!c[key])continue
+    const title=key==='unchecked'?label+'（含未读取正文的脚本等）':label
+    addSection(key==='files'?'filesChanged':key,title+' · '+c[key],changes[key],describeChange,key==='added'||(key==='routes'&&c[key]<=6))
+  }
+}
+
+let paths,pathLimit=12,demoActive=false
+function resetPathPanel(close=false){
+  paths=null
+  pathLimit=12
+  $('pathPanel').hidden=true
+  if(close)$('pathPanel').open=false
+  $('useCommon').checked=true
+  $('pathKind').value='item'
+  for(const id of ['pathQuery','startMaterials','pathStatus'])$(id).value=''
+  for(const id of ['pathTitle','pathNote','pathValidation','startReport','skipReport','pathList','pathCount'])$(id).replaceChildren()
+}
+function showPaths(r){
+  paths=routeView(r)
+  if(!paths.targets.length&&!r.incomplete&&!r.starts.length)return
+  $('pathPanel').hidden=false
+  $('pathTitle').textContent='配方可达性 · '+routeSummary(r)
+  $('pathNote').textContent=routeCaution+' 以下按不同产出 ID 统计，循环也可能有其他入口。'
+  $('startMaterials').value=r.starts.join(', ')
+  $('useCommon').checked=r.common
+  $('startReport').textContent='本次采用的原版起点　'+(r.assumed.join('、')||'无')+
+    (r.starts.length?'　手动起点　'+r.starts.join('、'):'')+(upgrading?'　设置同时用于新旧两侧。':'')
+  if(r.incomplete){
+    const warn=element('details','')
+    warn.append(element('summary','分析范围有限 · 跳过 '+r.skipped+' 项'+(r.truncated?' · 达到分析上限':'')))
+    warn.append(element('p','请核对未读取、未归包或含歧义的文件。输入不全时，来源可能未被识别。'))
+    for(const x of r.skips)warn.append(element('code',x.reason+' · '+x.at))
+    $('skipReport').append(warn)
+  }
+  renderPaths()
+}
+function renderPaths(){
+  if(!paths)return
+  const q=$('pathQuery').value.trim().toLowerCase(),status=$('pathStatus').value
+  const byRecipe=$('pathKind').value==='recipe'
+  const data=byRecipe?paths.recipes:paths.targets
+  const rows=data.filter(x=>(!status||x.status===status)&&(!q||(byRecipe?[x.recipe,...x.outputs,...x.inputs]:
+    [x.id,...(paths.producers.get(x.id)||[]).map(r=>r.recipe||'')]).some(key=>key.toLowerCase().includes(q))))
+  $('pathCount').textContent=(byRecipe?'逐张核对材料与产出，其他配方可能提供相同物品。':'展开查看来源与上游材料。')+' 匹配 '+rows.length+' / '+data.length
+  $('pathList').replaceChildren()
+  const style={route:'route',conditional:'note',unknown:'warn',cycle:'warn'}
+  for(const [i,x] of rows.slice(0,pathLimit).entries()){
+    const id=byRecipe?x.outputs[0]:x.id
+    const card=element('details','','pathCard'),summary=element('summary','')
+    summary.append(element('span',routeLabels[x.status],style[x.status]),
+      byRecipe?(x.recipe||'未命名配方')+' → '+x.outputs.join('、'):x.id)
+    card.append(summary)
+    function fill(){
+      if(card.childElementCount>1)return
+      for(const line of paths.explain(id,byRecipe?x:null)){
+        card.append(element('code',line,line.includes(' ← ')?'flow':''))
+      }
+      const planButton=element('button','核算材料')
+      planButton.onclick=()=>useTarget(id,byRecipe?x.recipe:null)
+      card.append(planButton)
+    }
+    card.ontoggle=()=>{if(card.open)fill()}
+    if(i===0){card.open=true;fill()}
+    $('pathList').append(card)
+  }
+  $('morePaths').hidden=rows.length<=pathLimit
+}
+$('pathKind').onchange=$('pathStatus').onchange=$('pathQuery').oninput=()=>{pathLimit=12;renderPaths()}
+$('morePaths').onclick=()=>{pathLimit+=12;renderPaths()}
+function applyPaths(reset){
+  if(!payload)return
+  const starts=reset?[]:$('startMaterials').value.split(/[,，、\s]+/).filter(Boolean)
+  if(starts.length>256||starts.some(id=>id.length>256||!/^[a-z0-9_.-]+:[a-z0-9_./-]+(?::-?\d+)?$/i.test(id))){
+    $('pathValidation').textContent='请填写完整物品 ID，例如 garden:seed。最多 256 个。原分析结果已保留。'
+    return
+  }
+  const options={common:reset||$('useCommon').checked,starts}
+  if(upgrading)scan(demoActive,options)
+  else simulate(payload.disabled||[],options)
+}
+$('applyPaths').onclick=()=>applyPaths(false)
+$('resetPaths').onclick=()=>applyPaths(true)
+$('startMaterials').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)applyPaths(false)}
+$('startMaterials').oninput=$('useCommon').onchange=()=>{
+  $('pathValidation').textContent='设置已改动，点「重新分析」后生效。'
+}
+function clearReport(){
+  clearProduction()
+  resetPathPanel()
+  report=payload=null
+  $('results').hidden=$('impact').hidden=true
+  for(const id of ['list','packs','worlds','stats','coverage','summary','matched','impact','reportHeading'])$(id).replaceChildren()
+  resetFilters()
+}
+function stop(){
+  worker?.terminate();worker=null
+  clearReport()
+  $('pathPanel').open=$('batchPanel').open=false
+  $('simulation').hidden=true
+  $('simulation').open=false
+  $('choices').replaceChildren()
+  $('selected').textContent=''
+}
+function simulate(ids,reachOptions){
+  const draft=captureOrder()
+  clearReport()
+  savedOrder=draft
+  $('status').textContent='正在重新检查所选包…'
+  for(const b of $('choices').querySelectorAll('button'))b.disabled=true
+  $('restore').disabled=true
+  worker.postMessage({action:'preview',disabled:ids,reachOptions})
+}
+function showSimulation(r){
+  const packs=(r.before||r).packs
+  if(!packs.length)return
+  const ids=new Set(r.disabled||[])
+  $('simulation').hidden=false
+  $('simTitle').textContent='卸载预演 · '+(ids.size?'已停用 '+ids.size+' / '+packs.length+' 个包':'选择要临时停用的包（'+packs.length+'）')
+  $('selected').textContent='预演范围内保留 '+(packs.length-ids.size)+' 个包'
+  $('restore').disabled=false
+  $('restore').hidden=!ids.size
+  $('choices').replaceChildren()
+  packs.forEach((p,i)=>{
+    const id=i+1,off=ids.has(id)
+    const card=element('section','',off?'row off':'row')
+    const info=element('div','')
+    info.append(element('strong',id+' · '+p.name+'　'+(p.version||'?')+' · '+p.types.join(' / ')),
+      element('code',p.source+p.root+'manifest.json'))
+    const btn=element('button',off?'恢复':'停用',off?'primary':'')
+    btn.dataset.index=id
+    btn.setAttribute('aria-label',btn.textContent+' '+id+' '+p.name)
+    btn.onclick=()=>{if(off)ids.delete(id);else ids.add(id);simulate([...ids])}
+    card.append(info,btn)
+    $('choices').append(card)
+  })
+}
+$('restore').onclick=()=>simulate([])
+function scan(demo=false,reachOptions){
+  const draft=reachOptions?captureOrder():null
+  demoActive=demo
+  stop()
+  savedOrder=draft
+  $('clear').hidden=false;$('status').textContent='正在本地检查…'
+  const failure=()=>{stop();$('status').textContent='检查中断，请使用新版 Edge 或 Chrome，或减少文件数量。'}
+  const url=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}))
+  try{
+    const active=worker=new Worker(url)
+    active.onmessage=({data})=>{
+      if(active!==worker)return
+      if(data.error){stop();$('status').textContent=data.error;return}
+      if(upgrading){active.terminate();worker=null}
+      else showSimulation(data)
+      payload=data
+      $('reportHeading').hidden=!data.kind
+      $('reportHeading').textContent=upgrading?'新版检查结果':'预演后检查结果'
+      if(data.kind)showImpact(data)
+      show(data.after||data,demo)
+      if(upgrading&&reachOptions)$('pathPanel').open=true
+      showProduction()
+      showPaths(report.reachability)
+    }
+    active.onerror=()=>{if(active===worker)failure()}
+    active.postMessage(upgrading?{action:'upgrade',...sides,demo,reachOptions}:{groups,demo})
+  }catch{failure()}finally{URL.revokeObjectURL(url)}
+}
+function refreshSides(){
+  stop()
+  for(const [id,list] of Object.entries(sides)){
+    $(id+'Reset').disabled=!list.length
+    const names=list.slice(0,8).map(([f])=>f.webkitRelativePath.split('/')[0]||f.name)
+    $(id+'Names').textContent=list.length?names.join('、')+(list.length>8?' 等 '+list.length+' 项':''):'拖入压缩包或世界清单'
+  }
+  $('compare').disabled=!sides.old.length||!sides.new.length
+  $('swap').disabled=$('clear').hidden=!sides.old.length&&!sides.new.length
+  $('status').textContent=$('compare').disabled?'两侧都需要可识别的模组。':'准备好后开始对比，两侧独立检查。'
+}
+function add(files,folder=false,worldOnly=false,side){
+  if(!files.length)return
+  const isWorld=name=>/^world_(behavior|resource)_packs\.json$/i.test(name)
+  if(!folder&&files.some(f=>!isWorld(f.name)&&(worldOnly||!/\.(mcpack|mcaddon|zip)$/i.test(f.name)))){
+    $('status').textContent='本次未添加文件。'+(worldOnly?'':'请选择模组压缩包，或添加世界清单。')+
+      '世界清单仅支持 world_behavior_packs.json 和 world_resource_packs.json。';return
+  }
+  const dest=side?sides[side]:groups
+  if(folder)dest.push(files)
+  else for(const f of files)dest.push([f])
+  if(side)refreshSides()
+  else scan()
+}
+function bindInput(id,btn,folder=false,worldOnly=false,side){
+  $(btn).onclick=()=>$(id).click()
+  $(id).onchange=()=>{add([...$(id).files],folder,worldOnly,side);$(id).value=''}
+}
+bindInput('files','pick')
+bindInput('dirs','folder',true)
+bindInput('worldfiles','world',false,true)
+for(const id of ['old','new']){
+  bindInput(id+'Files',id+'Pick',false,false,id)
+  bindInput(id+'Dirs',id+'Folder',true,false,id)
+  $(id+'Reset').onclick=()=>{sides[id]=[];refreshSides()}
+}
+function highlight(target){
+  for(const el of [$('drop'),$('oldSide'),$('newSide')])el.classList.toggle('over',target===el)
+}
+window.ondragover=e=>{e.preventDefault();highlight(upgrading?e.target.closest('.side'):$('drop'))}
+window.ondragleave=()=>highlight(null)
+window.ondrop=e=>{
+  e.preventDefault();highlight(null)
+  const side=upgrading?e.target.closest('.side')?.id.slice(0,3):undefined
+  if(upgrading&&!side){$('status').textContent='请把文件拖到旧版或新版区域。';return}
+  add([...e.dataTransfer.files],false,false,side)
+}
+function mode(value){
+  if(upgrading===value)return
+  stop()
+  upgrading=value
+  $('scanMode').setAttribute('aria-pressed',String(!value))
+  $('upgradeMode').setAttribute('aria-pressed',String(value))
+  $('drop').hidden=value
+  $('comparePanel').hidden=!value
+  if(value)refreshSides()
+  else if(groups.length)scan()
+  else{$('clear').hidden=true;$('status').textContent='仅在本机读取文件，不修改原包。'}
+}
+$('scanMode').onclick=()=>mode(false)
+$('upgradeMode').onclick=()=>mode(true)
+$('swap').onclick=()=>{[sides.old,sides.new]=[sides.new,sides.old];refreshSides()}
+$('compare').onclick=()=>scan()
+$('compareDemo').onclick=()=>{sides.old=[];sides.new=[];refreshSides();scan(true)}
+$('demo').onclick=()=>{groups=[];scan(true)}
+$('clear').onclick=()=>{
+  if(upgrading){sides.old=[];sides.new=[];refreshSides()}
+  else{stop();groups=[]}
+  $('clear').hidden=true;$('status').textContent='已清空当前页，可重新添加模组。'
+}
+$('topic').onchange=$('level').onchange=$('query').oninput=()=>{limit=50;render()}
+$('more').onclick=()=>{limit+=50;render()}
+$('export').onclick=()=>{
+  if(!payload)return
+  const a=element('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
+  a.download='bedrock-'+(payload.kind||'inspection')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+
+'use strict'
+let recipeChoices=new Map(),auditHits=[],auditCount=0
+function invalidatePlan(){
+  if(payload)delete payload.plan
+  $('planResult').replaceChildren()
+  $('planError').textContent=''
+}
+let savedOrder=null,explicitStrategy=false
+const goalTemplate=$('planRows').firstElementChild.cloneNode(true)
+const goalRows=()=>[...$('planRows').children]
+const goalFields=row=>[row.querySelector('.target'),row.querySelector('.count'),row.querySelector('.recipe')]
+function updateRows(){
+  const rows=goalRows()
+  for(const [i,row] of rows.entries()){
+    const [target,count,recipe]=goalFields(row)
+    for(const [field,key] of [[target,'planTarget'],[count,'planCount'],[recipe,'planRecipe']]){
+      if(i)field.removeAttribute('id')
+      else field.id=key
+    }
+    const remove=row.querySelector('.remove')
+    remove.hidden=rows.length===1
+    remove.setAttribute('aria-label','移除目标 '+(i+1))
+  }
+  $('goalCount').textContent=rows.length+' / 16 个目标'
+  $('addGoal').disabled=rows.length>=16
+  if(!explicitStrategy)$('optimize').value=rows.length>1?'materials':'default'
+  invalidatePlan()
+}
+function showRecipeChoices(row,recipe=''){
+  const [target,,select]=goalFields(row)
+  const choices=recipeChoices.get(target.value.trim())
+  select.replaceChildren(new Option('自动选择',''))
+  for(const name of choices||[])select.append(new Option(name,name))
+  if(recipe&&choices?.has(recipe))select.value=recipe
+}
+function addGoal(id='',n='1',recipe=''){
+  if(goalRows().length>=16)return
+  const row=goalTemplate.cloneNode(true)
+  const [target,count]=goalFields(row)
+  target.value=id
+  count.value=n
+  showRecipeChoices(row,recipe)
+  row.querySelector('.remove').onclick=()=>{
+    row.remove()
+    updateRows()
+  }
+  $('planRows').append(row)
+  updateRows()
+  return row
+}
+function resetPlan(){
+  for(const id of ['planStock','planBudget'])$(id).value=''
+  explicitStrategy=false
+  $('planRows').replaceChildren()
+  addGoal()
+}
+function captureOrder(){
+  if(!payload||$('batchPanel').hidden)return null
+  return {goals:goalRows().map(row=>goalFields(row).map(field=>field.value)),
+    stock:$('planStock').value,budget:$('planBudget').value,optimize:$('optimize').value,
+    explicitStrategy,open:$('batchPanel').open,calculated:!!payload.plan}
+}
+function restoreOrder(draft){
+  explicitStrategy=draft.explicitStrategy
+  $('planRows').replaceChildren()
+  for(const args of draft.goals)addGoal(...args)
+  $('planStock').value=draft.stock
+  $('planBudget').value=draft.budget
+  $('optimize').value=draft.optimize
+  $('batchPanel').open=draft.open
+  if(draft.calculated)calculatePlan()
+}
+function clearProduction(){
+  savedOrder=null
+  recipeChoices=new Map()
+  auditHits=[]
+  auditCount=0
+  resetPlan()
+  $('batchPanel').hidden=$('auditPanel').hidden=true
+  $('auditPanel').open=false
+  $('planTargets').replaceChildren()
+  $('auditList').replaceChildren()
+  $('batchTitle').textContent=$('auditTitle').textContent=''
+}
+function showAuditHits(){
+  const end=Math.min(auditCount+12,auditHits.length)
+  while(auditCount<end){
+    const [title,...lines]=auditDescription(auditHits[auditCount++])
+    const card=element('section','')
+    card.append(element('strong',title))
+    for(const text of lines)card.append(element('code',text))
+    $('auditList').append(card)
+  }
+  $('auditMore').hidden=auditCount>=auditHits.length
+}
+$('auditMore').onclick=showAuditHits
+function showProduction(){
+  for(const side of [report,payload.before]){
+    if(!side)continue
+    for(const row of side.reachability.rules){
+      if(row.batch===undefined||row.conditional)continue
+      for(const id of row.outputs){
+        if(!recipeChoices.has(id))recipeChoices.set(id,new Set())
+        if(row.recipe)recipeChoices.get(id).add(row.recipe)
+      }
+    }
+  }
+  if(!recipeChoices.size)return
+  $('batchPanel').hidden=false
+  const {costs,gains,truncated}=report.production
+  const notes=gains.length+' 条疑似净增 · '+costs.length+' 组用料差异'
+  $('batchTitle').textContent='生产计划与材料成本 · '+recipeChoices.size+' 种产出'
+  if(costs.length+gains.length)$('batchTitle').append(element('span',notes,'auditLabel'))
+  const options=document.createDocumentFragment()
+  for(const id of [...recipeChoices.keys()].sort())options.append(new Option(id,id))
+  $('planTargets').append(options)
+  if(savedOrder){
+    restoreOrder(savedOrder)
+    savedOrder=null
+  }else if(demoActive&&recipeChoices.has('garden:box')){
+    $('planRows').replaceChildren()
+    addGoal('garden:box','9')
+    if(recipeChoices.has('garden:paper'))addGoal('garden:paper','3')
+  }else if(recipeChoices.size===1){
+    $('planTarget').value=recipeChoices.keys().next().value
+    showRecipeChoices(goalRows()[0])
+  }
+  auditHits=[...gains,...costs]
+  $('auditPanel').hidden=!auditHits.length&&!truncated
+  $('auditTitle').textContent=(payload.kind?upgrading?'新版复核 · ':'预演后复核 · ':'配方复核 · ')+notes
+  $('auditNote').textContent='只比较同种原料、相同产量的用量。净增按明确数量推演，需在副本核对工作台、解锁和优先级。'+
+    (truncated?'部分组合达到上限，未能全部复核。':'')
+  showAuditHits()
+}
+function showOrder(parent,plan){
+  const x=plan.current
+  const headline=plan.request.targets?plan.request.targets.length+' 个目标':demandText(plan.request)
+  parent.append(element('h3',headline+' · '+planSummary(x)))
+  const comparison=routeComparison(x)
+  if(comparison){
+    const box=element('section','','choice')
+    box.append(element('strong',comparison.summary),element('p',comparison.baseline))
+    if(comparison.caution)box.append(element('p',comparison.caution,'warn'))
+    for(const text of deliveryLines(x))box.append(element('code',text))
+    if(comparison.alternatives.length){
+      const panel=element('details','','alternatives')
+      panel.append(element('summary','查看备选路线 · '+comparison.alternatives.length))
+      for(const [i,[title,...lines]] of comparison.alternatives.entries()){
+        const alt=element('section','')
+        alt.append(element('strong',title))
+        for(const line of lines)alt.append(element('code',line))
+        const steps=element('details','','altSteps')
+        steps.append(element('summary','查看加工顺序'))
+        for(const step of x.optimization.alternatives[i].steps){
+          steps.append(element('code',describeStep(step).join('\n')))
+        }
+        alt.append(steps)
+        panel.append(alt)
+      }
+      box.append(panel)
+    }
+    parent.append(box)
+  }else for(const text of deliveryLines(x))parent.append(element('code',text))
+  if(plan.before){
+    const box=element('div',(upgrading?'旧版':'预演前')+' · '+planSummary(plan.before),'delta')
+    if(plan.delta){
+      box.append(element('code','备料变化　'+amounts(plan.delta.materials,true)+'　· 批次变化 '+(plan.delta.batches>0?'+':'')+plan.delta.batches))
+    }else box.append(element('code','有一侧未能算齐，暂不比较总量。'))
+    parent.append(box)
+  }
+  if(x.reason)parent.append(element('p',(x.target?x.target+' · ':'')+planReasons[x.reason],'warn'))
+  for(const m of x.missing.slice(0,50))parent.append(element('p',amounts([m])+' · '+planReasons[m.reason],'warn'))
+  if(x.missing.length>50||x.conditions.length>20)parent.append(element('p','其余缺口与条件见导出的 JSON。','hint'))
+  if(x.missing.length)parent.append(element('p','尚有缺口。下方仅列可核算的部分，不能当作完整清单。','hint'))
+  if(x.conditions.length)parent.append(element('p','条件来源需核对触发、次数限制与实际价格。','hint'))
+  for(const row of x.conditions.slice(0,20))parent.append(element('code',row.id+' · '+row.at))
+  if(x.batchCount===null)return
+  const groups=element('div','','balances')
+  for(const [title,rows] of [['需备材料',x.materials],['动用库存',x.used],['完成后余料',x.surplus]]){
+    const box=element('div','')
+    box.append(element('strong',title))
+    for(const row of rows.slice(0,60))box.append(element('code',amounts([row])))
+    if(!rows.length)box.append(element('code','无'))
+    if(rows.length>60)box.append(element('code','其余见 JSON'))
+    groups.append(box)
+  }
+  parent.append(groups)
+  if(x.steps.length)parent.append(element('strong',x.missing.length?'待核对的加工顺序':'加工顺序'))
+  let n=0
+  const more=element('button','查看更多工序')
+  function batch(){
+    const until=Math.min(n+30,x.steps.length)
+    while(n<until){
+      const [head,...lines]=describeStep(x.steps[n++])
+      const row=element('section','','operation')
+      row.append(element('strong',n+' · '+head))
+      for(const line of lines)row.append(element('code',line))
+      parent.insertBefore(row,more)
+    }
+    more.hidden=n===x.steps.length
+  }
+  more.onclick=batch
+  parent.append(more)
+  batch()
+  parent.append(element('small',planCaution+(report.reachability.incomplete?' 部分输入未分析，请核对范围。':'')))
+}
+function calculatePlan(){
+  invalidatePlan()
+  if(!payload)return
+  try{
+    const value=$('planBudget').value
+    const stock=batchPlanner.parseStock($('planStock').value)
+    const targets=goalRows().map(row=>{
+      const [target,count,recipe]=goalFields(row)
+      return {target:target.value.trim(),count:Number(count.value),recipe:recipe.value}
+    })
+    const order=batchPlanner.planReport(payload,{targets,stock,optimize:$('optimize').value,budget:value?Number(value):null})
+    showOrder($('planResult'),order)
+    payload.plan=order
+  }catch(err){
+    invalidatePlan()
+    $('planError').textContent=err.message
+  }
+}
+$('calculate').onclick=calculatePlan
+$('clearPlan').onclick=resetPlan
+$('addGoal').onclick=()=>addGoal()?.querySelector('.target').focus()
+$('planForm').oninput=e=>{
+  invalidatePlan()
+  if(e.target.matches('.target'))showRecipeChoices(e.target.closest('.planRow'))
+  if(e.target===$('optimize'))explicitStrategy=true
+}
+$('planForm').onkeydown=e=>{
+  if(e.target.matches('input')&&e.key==='Enter'&&!e.isComposing)calculatePlan()
+}
+function useTarget(id,recipe){
+  $('batchPanel').open=true
+  const rows=goalRows()
+  const match=value=>rows.find(row=>goalFields(row)[0].value.trim()===value)
+  const row=match(id)||match('')||addGoal()
+  if(row){
+    goalFields(row)[0].value=id
+    showRecipeChoices(row,recipe)
+    calculatePlan()
+  }else $('planError').textContent='已添加 16 个目标。请移除一项后再添加。'
+  $('batchPanel').scrollIntoView({block:'start'})
+}
+</script></html>

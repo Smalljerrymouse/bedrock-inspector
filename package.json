@@ -1,0 +1,8 @@
+{
+  "name":"bedrock-inspector-local",
+  "version":"0.6.1",
+  "license":"MIT",
+  "private":true,
+  "engines":{"node":">=22"},
+  "scripts":{"test":"node --test tests/*.test.js","build":"node build.js","test:mutations":"node tests/mutations.js"}
+}
